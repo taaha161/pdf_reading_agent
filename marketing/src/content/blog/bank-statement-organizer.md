@@ -51,11 +51,11 @@ Uniform file names make statements scannable at a glance and prevent chronologic
 
 `YYYY-MM_Institution_AccountType_Last4Digits.pdf`
 
-For example, a business checking account statement from Citibank for October 2024 would be labeled:
+For example, a business checking account statement from Citibank for October 2026 would be labeled:
 
-`2024-10_Citi_Checking_4821.pdf`
+`2026-10_Citi_Checking_4821.pdf`
 
-Using the `YYYY-MM` prefix ensures that files sort chronologically regardless of operating system, preventing January 2024 and January 2023 from sitting side-by-side.
+Using the `YYYY-MM` prefix ensures that files sort chronologically regardless of operating system, preventing January 2026 and January 2025 from sitting side-by-side.
 
 ### 3. Establish a Predictable Folder Hierarchy
 Avoid excessively deep folder hierarchies that require six or seven clicks to navigate. A shallow, intuitive structure works best for both personal records and corporate books:
@@ -63,13 +63,13 @@ Avoid excessively deep folder hierarchies that require six or seven clicks to na
 ```text
 Accounting_Archive/
 ├── Entity_Name/
-│   ├── 2024/
+│   ├── 2026/
 │   │   ├── Bank_Accounts/
 │   │   │   ├── Chase_Checking_1029/
 │   │   │   └── Citi_Savings_8832/
 │   │   └── Credit_Cards/
 │   │       └── Amex_Platinum_5510/
-│   └── 2023/
+│   └── 2025/
 ```
 
 Separating accounts into individual directories allows you to verify that all twelve monthly statements are accounted for in any given fiscal year.
@@ -126,7 +126,7 @@ Saving a statement as a `.png` or flat image PDF fulfills basic IRS record reten
 Many organizational systems focus exclusively on primary checking accounts while neglecting credit card statements. Because corporate cards often carry hundreds of micro-transactions, failing to catalog credit accounts systematically creates massive blind spots in expense reporting. Incorporate dedicated folders and extraction workflows for every corporate charge card using a reliable credit card statement converter.
 
 ### Allowing Naming Drift
-When multiple team members upload statements, naming conventions inevitably drift. One user might save `Chase_Jan_24.pdf`, while another saves `01-2024-Checking.pdf`. Inconsistent naming breaks automated import scripts and makes searching difficult. Document your naming conventions in an internal standard operating procedure (SOP) and run periodic audits on your archive.
+When multiple team members upload statements, naming conventions inevitably drift. One user might save `Chase_Jan_24.pdf`, while another saves `01-2026-Checking.pdf`. Inconsistent naming breaks automated import scripts and makes searching difficult. Document your naming conventions in an internal standard operating procedure (SOP) and run periodic audits on your archive.
 
 ## Accuracy, Compliance, and Security Considerations
 

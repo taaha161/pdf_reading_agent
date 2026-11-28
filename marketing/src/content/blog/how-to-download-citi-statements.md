@@ -55,21 +55,21 @@ Implement a consistent naming convention immediately upon downloading each file.
 `YYYY-MM_Citi_[AccountType]_[Last4Digits].pdf`
 
 For example:
-- `2024-03_Citi_Checking_1234.pdf`
-- `2024-03_Citi_CreditCard_5678.pdf`
+- `2026-03_Citi_Checking_1234.pdf`
+- `2026-03_Citi_CreditCard_5678.pdf`
 
 Store these files in a structured folder tree on your computer or encrypted cloud drive:
 
 ```text
 Accounting/
-└── 2024/
+└── 2026/
     ├── Citi_Checking_1234/
-    │   ├── 2024-01_Citi_Checking_1234.pdf
-    │   ├── 2024-02_Citi_Checking_1234.pdf
-    │   └── 2024-03_Citi_Checking_1234.pdf
+    │   ├── 2026-01_Citi_Checking_1234.pdf
+    │   ├── 2026-02_Citi_Checking_1234.pdf
+    │   └── 2026-03_Citi_Checking_1234.pdf
     └── Citi_CreditCard_5678/
-        ├── 2024-01_Citi_CreditCard_5678.pdf
-        └── 2024-02_Citi_CreditCard_5678.pdf
+        ├── 2026-01_Citi_CreditCard_5678.pdf
+        └── 2026-02_Citi_CreditCard_5678.pdf
 ```
 
 Adopting this structure creates a clear chronological record that makes finding documents effortless. If you are handling accounts across several institutions, see our comprehensive guide on [how to build a bank statement organizer](/blog/bank-statement-organizer).
@@ -136,13 +136,13 @@ To understand why converting your PDF into structured columns matters, review th
 
 | Date | Description | Type | Amount ($) | Balance ($) |
 | :--- | :--- | :--- | :--- | :--- |
-| 2024-03-01 | Beginning Balance | Balance | — | 2,450.00 |
-| 2024-03-03 | Direct Deposit Employer Payroll | Credit | 1,800.00 | 4,250.00 |
-| 2024-03-05 | Utility Bill Auto-Pay | Debit | -124.50 | 4,125.50 |
-| 2024-03-12 | Office Supplies Merchant | Debit | -86.20 | 4,039.30 |
-| 2024-03-20 | Client Wire Transfer Received | Credit | 750.00 | 4,789.30 |
-| 2024-03-28 | Monthly Account Maintenance Fee | Debit | -12.00 | 4,777.30 |
-| 2024-03-31 | Ending Balance | Balance | — | 4,777.30 |
+| 2026-03-01 | Beginning Balance | Balance | — | 2,450.00 |
+| 2026-03-03 | Direct Deposit Employer Payroll | Credit | 1,800.00 | 4,250.00 |
+| 2026-03-05 | Utility Bill Auto-Pay | Debit | -124.50 | 4,125.50 |
+| 2026-03-12 | Office Supplies Merchant | Debit | -86.20 | 4,039.30 |
+| 2026-03-20 | Client Wire Transfer Received | Credit | 750.00 | 4,789.30 |
+| 2026-03-28 | Monthly Account Maintenance Fee | Debit | -12.00 | 4,777.30 |
+| 2026-03-31 | Ending Balance | Balance | — | 4,777.30 |
 
 ### The Mathematical Reconciliation Rule
 

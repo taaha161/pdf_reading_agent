@@ -18,7 +18,7 @@ tags:
 
 Catch-up bookkeeping is the process of bringing historical financial records up to date after weeks, months, or years of unrecorded transactions. If you find yourself behind on bookkeeping ahead of tax deadlines, loan applications, or an impending audit, the most reliable path back to financial compliance begins with your historical bank and credit card statements. By methodically converting raw PDF records into structured ledgers and reconciling balances month by month, you can rebuild accurate books from scratch.
 
-Falling behind happens frequently in growing companies and solo businesses alike. Live bank feeds break silently, business owners focus on day-to-day operations rather than journal entries, and paper receipts pile up inside drawers. Regardless of how long your records have languished, following a structured catch-up process ensures that no deductions are missed, duplicate entries are eliminated, and final financial statements accurately reflect reality.
+Falling behind happens frequently in growing companies and solo businesses alike. Live bank feeds break silently, business owners focus on day-to-day operations rather than journal entries, and paper receipts pile up inside drawers. Regardless of how long your records have languished, following a structured catch-up process ensures that no deductions are missed, duplicate entries are eliminated, and final financial statements accurately reflect reality. If you are deciding whether to reconnect the feed or work from PDFs, see [bank feeds vs bank statement imports](/blog/bank-feeds-vs-bank-statement-imports).
 
 ## What Is Catch-Up Bookkeeping and When Do You Need It?
 
@@ -76,12 +76,12 @@ Below is a sample set of extracted transactions from the January statement:
 
 | Date | Description (Extracted) | Type | Amount | Suggested Account |
 | :--- | :--- | :--- | :--- | :--- |
-| 2024-01-03 | CLIENT_ACH_INVOICE_104 | Credit | $3,500.00 | Revenue: Consulting |
-| 2024-01-05 | ADOBE*CREATIVE CLOUD | Debit | $54.99 | Operating Expense: Software |
-| 2024-01-12 | CHECK #1084 (Plumbing Co) | Debit | $420.00 | Repairs & Maintenance |
-| 2024-01-15 | STRIPE PAYOUT PFR-9821 | Credit | $1,280.00 | Clearing: Stripe |
-| 2024-01-20 | WEWORK OFFICES LEASE | Debit | $850.00 | Operating Expense: Rent |
-| 2024-01-28 | AUTO TFR TO CC-4921 | Debit | $1,150.00 | Transfer: Business CC-4921 |
+| 2026-01-03 | CLIENT_ACH_INVOICE_104 | Credit | $3,500.00 | Revenue: Consulting |
+| 2026-01-05 | ADOBE*CREATIVE CLOUD | Debit | $54.99 | Operating Expense: Software |
+| 2026-01-12 | CHECK #1084 (Plumbing Co) | Debit | $420.00 | Repairs & Maintenance |
+| 2026-01-15 | STRIPE PAYOUT PFR-9821 | Credit | $1,280.00 | Clearing: Stripe |
+| 2026-01-20 | WEWORK OFFICES LEASE | Debit | $850.00 | Operating Expense: Rent |
+| 2026-01-28 | AUTO TFR TO CC-4921 | Debit | $1,150.00 | Transfer: Business CC-4921 |
 
 To verify this period manually or in a spreadsheet before final posting, apply the standard bank equation:
 

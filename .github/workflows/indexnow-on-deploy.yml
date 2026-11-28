@@ -1,0 +1,41 @@
+# After each successful production deploy of the marketing site, tell IndexNow
+# (Bing, Yandex, Seznam, Naver) about the URLs whose source files changed since
+# the previous production deploy. New daily blog posts are also pinged by
+# daily-blog.yml; a duplicate ping is harmless.
+name: IndexNow on deploy
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  indexnow:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment.environment == 'Production – marketing'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find previous production deploy
+        id: prev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENV_NAME: ${{ github.event.deployment.environment }}
+          HEAD_SHA: ${{ github.event.deployment.sha }}
+        run: |
+          base=$(gh api -X GET "repos/${{ github.repository }}/deployments" \
+            -f environment="$ENV_NAME" -f per_page=10 \
+            --jq "[.[] | select(.sha != \"$HEAD_SHA\")][0].sha")
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git rev-parse "$HEAD_SHA^1")
+          fi
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Submit changed URLs
+        run: python3 .github/scripts/indexnow_changed.py "${{ steps.prev.outputs.base }}" "${{ github.event.deployment.sha }}"

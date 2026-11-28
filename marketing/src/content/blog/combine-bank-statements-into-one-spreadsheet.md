@@ -31,7 +31,7 @@ When you merge multiple bank statements into one Excel sheet, forcing disparate 
 2. **Description:** The merchant or transaction narrative, scrubbed of irregular line breaks.
 3. **Debit (Outflow):** A positive decimal value representing money spent.
 4. **Credit (Inflow):** A positive decimal value representing money received.
-5. **Source Account / Statement:** The unique identifier showing where the row originated (for example, `Checking_Ending_4102_2023_10.pdf`).
+5. **Source Account / Statement:** The unique identifier showing where the row originated (for example, `Checking_Ending_4102_2025_10.pdf`).
 6. **Reported Balance:** The running balance printed on the statement row (optional for credit cards, but essential for cash accounts to audit mathematical integrity).
 
 Separating debits and credits into distinct positive columns—rather than a single signed "Amount" column—reduces sign-convention errors when merging checking accounts with credit cards.
@@ -47,11 +47,11 @@ Never paste raw data directly into your final master workbook. Open a scratch wo
 Inspect each monthly tab. Rearrange the columns on every tab to follow your master schema: Date, Description, Debit, Credit, and Balance. If Month 1 records debits in Column C and Month 2 records debits in Column D, align them before attempting to aggregate.
 
 ### Step 3: Add the "Source Statement" Metadata Column
-Before copying any data, insert a new column on each tab titled `Source Statement`. Populate every transaction row in that column with the original statement's identifier, such as `Operating_Checking_Jan_2023`. 
+Before copying any data, insert a new column on each tab titled `Source Statement`. Populate every transaction row in that column with the original statement's identifier, such as `Operating_Checking_Jan_2025`. 
 
 ```
 Date       | Description      | Debit  | Credit | Balance  | Source Statement
-2023-01-15 | Office Depot     | 142.50 |        | 4,210.10 | Operating_Checking_Jan_2023
+2025-01-15 | Office Depot     | 142.50 |        | 4,210.10 | Operating_Checking_Jan_2025
 ```
 
 This single metadata field gives you an audit trail. If your final reconciliations are off by $50, you can immediately trace suspect rows back to the specific monthly document rather than hunting across dozens of individual PDF files.
@@ -91,16 +91,16 @@ Consider this hypothetical scenario where an analyst combines a January statemen
 
 | Date | Description | Debit | Credit | Running Balance | Source Statement |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2023-01-24 | Cloud Hosting Inc | 250.00 | | 12,400.00 | Jan_2023_Stmt.pdf |
-| 2023-01-26 | Client Invoice #102 | | 1,500.00 | 13,900.00 | Jan_2023_Stmt.pdf |
-| 2023-01-27 | Metro Utilities | 180.00 | | 13,720.00 | Jan_2023_Stmt.pdf |
-| 2023-01-26 | Client Invoice #102 | | 1,500.00 | 13,900.00 | Feb_2023_Stmt.pdf |
-| 2023-01-27 | Metro Utilities | 180.00 | | 13,720.00 | Feb_2023_Stmt.pdf |
-| 2023-01-30 | Wholesale Supplies | 420.00 | | 13,300.00 | Feb_2023_Stmt.pdf |
+| 2025-01-24 | Cloud Hosting Inc | 250.00 | | 12,400.00 | Jan_2025_Stmt.pdf |
+| 2025-01-26 | Client Invoice #102 | | 1,500.00 | 13,900.00 | Jan_2025_Stmt.pdf |
+| 2025-01-27 | Metro Utilities | 180.00 | | 13,720.00 | Jan_2025_Stmt.pdf |
+| 2025-01-26 | Client Invoice #102 | | 1,500.00 | 13,900.00 | Feb_2025_Stmt.pdf |
+| 2025-01-27 | Metro Utilities | 180.00 | | 13,720.00 | Feb_2025_Stmt.pdf |
+| 2025-01-30 | Wholesale Supplies | 420.00 | | 13,300.00 | Feb_2025_Stmt.pdf |
 
 In this sample dataset, the bank included transactions from January 26 and 27 on both the closing pages of the January statement and the opening section of the February statement. 
 
-By running your composite key formula, rows 4 and 5 will flag as duplicates. Because the `Source Statement` column confirms these identical transactions came from `Feb_2023_Stmt.pdf`, you can safely prune them from the February portion of your workbook while keeping the January baseline intact.
+By running your composite key formula, rows 4 and 5 will flag as duplicates. Because the `Source Statement` column confirms these identical transactions came from `Feb_2025_Stmt.pdf`, you can safely prune them from the February portion of your workbook while keeping the January baseline intact.
 
 Always run a [verification checklist to audit converted data](/blog/check-converted-bank-statement-for-errors) before finalizing your master sheet. Confirm that the opening balance of the earliest period plus all credits minus all debits equals the closing balance of the latest period.
 
@@ -125,7 +125,7 @@ If you plan on [reconciling bank transactions in Excel](/blog/reconcile-bank-sta
 When transactions are imported from multiple distinct statement files, minor data discrepancies can cause lookup formulas and pivot tables to fail. Watch out for these four common pitfalls:
 
 ### 1. Inconsistent Date Serial Numbers
-Excel stores dates as sequential serial numbers, but imported text often remains stored as text strings. If January uses `DD/MM/YYYY` and February uses `YYYY-MM-DD`, sorting chronologically will place "02/01/2023" (February 1) adjacent to "02/01/2024". Select your Date column, use "Text to Columns" on the Data tab, and specify the incoming date structure to coerce the text into true Excel serial dates.
+Excel stores dates as sequential serial numbers, but imported text often remains stored as text strings. If January uses `DD/MM/YYYY` and February uses `YYYY-MM-DD`, sorting chronologically will place "02/01/2025" (February 1) adjacent to "02/01/2026". Select your Date column, use "Text to Columns" on the Data tab, and specify the incoming date structure to coerce the text into true Excel serial dates.
 
 ### 2. Trailing Negative Signs
 Some banking engines export negative numbers with the minus sign at the end (e.g., `145.20-`). Excel treats this value as a string, excluding it from `=SUM()` calculations. Clean these values using a helper formula:

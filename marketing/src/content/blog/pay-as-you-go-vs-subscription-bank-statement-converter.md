@@ -104,10 +104,10 @@ Review this sample extraction table to confirm what clean output looks like:
 
 | Date | Description | Amount | Type | Category |
 | :--- | :--- | :--- | :--- | :--- |
-| 2024-03-01 | Payroll Direct Dep ACME Corp | 2850.00 | Credit | Income |
-| 2024-03-03 | Apex Office Supplies #402 | 142.18 | Debit | Office Supplies |
-| 2024-03-05 | Utility Electric Transfer | 89.40 | Debit | Utilities |
-| 2024-03-08 | Client Retainer Wire In | 1500.00 | Credit | Income |
+| 2026-03-01 | Payroll Direct Dep ACME Corp | 2850.00 | Credit | Income |
+| 2026-03-03 | Apex Office Supplies #402 | 142.18 | Debit | Office Supplies |
+| 2026-03-05 | Utility Electric Transfer | 89.40 | Debit | Utilities |
+| 2026-03-08 | Client Retainer Wire In | 1500.00 | Credit | Income |
 
 If the converter merges debits and credits into a single unformatted text column without signs or directional indicators, you will spend unnecessary manual time fixing the resulting spreadsheet.
 

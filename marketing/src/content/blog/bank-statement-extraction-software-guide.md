@@ -2,7 +2,7 @@
 converter: true
 title: "Bank Statement Extraction Software: 12 Tools Compared, Including Free Options"
 seoTitle: "Bank Statement Extraction Software: 12 Tools Compared"
-excerpt: "Bank statement extraction software compared on price, free plans, and who each tool suits, from free open-source tools to lending platforms. Prices checked November 2026."
+excerpt: "Bank statement extraction software compared on price, free plans and fit, from free open-source tools to lending platforms. Prices checked November 2026."
 date: 2026-09-10
 updated: 2026-11-25
 category: "OCR & Extraction"
@@ -79,7 +79,7 @@ Statistical confidence scores from AI models are not enough when dealing with fi
 Banks display transactions in fundamentally different ways. Some institutions provide distinct columns for "Debits" and "Credits." Others provide a single "Amount" column, using negative signs, parentheses (`(150.00)`), or trailing letters (`150.00 CR` vs `150.00 DR`) to indicate cash flow direction. Advanced extraction engines detect these conventions automatically and normalize the figures into clean positive and negative values suitable for accounting ledgers.
 
 ### Date Standardization
-Statements vary dramatically in date notation: `DD/MM/YYYY`, `MM/DD/YYYY`, `DD-Mon-YY`, or even dates split across multiple columns (day in one, month in another). If you process an international client or a foreign bank account, an ambiguous date like `04/05/2024` can lead to erroneous journal entries. Robust software identifies the statement's home region, validates sequence integrity across the document, and standardizes all dates into your preferred format (such as ISO 8601 `YYYY-MM-DD`).
+Statements vary dramatically in date notation: `DD/MM/YYYY`, `MM/DD/YYYY`, `DD-Mon-YY`, or even dates split across multiple columns (day in one, month in another). If you process an international client or a foreign bank account, an ambiguous date like `04/05/2026` can lead to erroneous journal entries. Robust software identifies the statement's home region, validates sequence integrity across the document, and standardizes all dates into your preferred format (such as ISO 8601 `YYYY-MM-DD`).
 
 ### High-Volume Batch Processing
 Reconstructing years of missing books requires processing dozens of monthly statements simultaneously. Modern extraction platforms allow operators to upload multiple documents concurrently, process them across parallel cloud workers, and compile them into a unified multi-month ledger. If you regularly handle backlogs of documentation, using a tool built to [convert multiple bank statements in bulk](/blog/convert-multiple-bank-statements-in-bulk) eliminates repetitive individual file uploads.

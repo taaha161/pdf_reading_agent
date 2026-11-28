@@ -39,4 +39,5 @@ sources:
   - label: "myFICO Forums: Capital One transaction download"
     url: "https://ficoforums.myfico.com/t5/Credit-Cards/Cap1-Year-End-Summary/td-p/6806927"
 reviewed: 2026-10-26
+relatedPost: "how-to-download-capital-one-statements"
 ---

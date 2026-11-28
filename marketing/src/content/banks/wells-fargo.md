@@ -39,4 +39,5 @@ sources:
   - label: "The Bricks: Exporting Wells Fargo statements to Excel"
     url: "https://thebricks.com/resources/how-to-export-wells-fargo-statements-to-excel"
 reviewed: 2026-10-26
+relatedPost: "how-to-download-wells-fargo-statements"
 ---

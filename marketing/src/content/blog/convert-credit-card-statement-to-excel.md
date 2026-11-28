@@ -112,7 +112,7 @@ Getting your statement data into Excel is usually just the first step. To make t
 
 Here are the critical formatting conventions to apply:
 
-1. **Standardize Date Formats:** Make sure your dates follow a single uniform pattern (such as `YYYY-MM-DD` or `MM/DD/YYYY`). Avoid mixed entries where "04/05/2024" could mean either April 5th or May 4th.
+1. **Standardize Date Formats:** Make sure your dates follow a single uniform pattern (such as `YYYY-MM-DD` or `MM/DD/YYYY`). Avoid mixed entries where "04/05/2026" could mean either April 5th or May 4th.
 2. **Split Payee and Details:** If your tool exports merchant names with extraneous terminal IDs (e.g., `SQ *COFFEE SHOP SAN FRANCISCO CA`), create a clean "Payee" column for bookkeeping categorization.
 3. **Single-Column Sign Conventions vs. Dual-Column Systems:** Accounting software usually prefers one of two conventions:
    - **Option A (3 Columns):** Date, Description, Amount (where expenses are negative `-12.50` and payments are positive `+500.00`).

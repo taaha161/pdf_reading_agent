@@ -137,21 +137,21 @@ To see this reconciliation mechanics in action, consider a hypothetical account 
 
 | Date | Description | Amount | Check_Number | Match_Key | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2024-03-27 | Payroll Transfer | -3,200.00 | | 20240327_-3200.00 | Matched |
-| 2024-03-28 | Client Invoice 1092 | 5,400.00 | | 20240328_5400.00 | Matched |
-| 2024-03-29 | Check #1041 | -450.00 | 1041 | CHK-1041 | Matched |
-| 2024-03-31 | Monthly Service Fee | -25.00 | | 20240331_-25.00 | Unmatched - On Bank Only |
-| 2024-03-31 | Merchant Chargeback | -180.00 | | 20240331_-180.00 | Unmatched - On Bank Only |
+| 2026-03-27 | Payroll Transfer | -3,200.00 | | 20240327_-3200.00 | Matched |
+| 2026-03-28 | Client Invoice 1092 | 5,400.00 | | 20240328_5400.00 | Matched |
+| 2026-03-29 | Check #1041 | -450.00 | 1041 | CHK-1041 | Matched |
+| 2026-03-31 | Monthly Service Fee | -25.00 | | 20240331_-25.00 | Unmatched - On Bank Only |
+| 2026-03-31 | Merchant Chargeback | -180.00 | | 20240331_-180.00 | Unmatched - On Bank Only |
 
 ### Sample Data: Internal Books (`LedgerTable`)
 
 | Date | Description | Amount | Check_Number | Match_Key | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2024-03-27 | Payroll Transfer | -3,200.00 | | 20240327_-3200.00 | Cleared |
-| 2024-03-28 | Client Invoice 1092 | 5,400.00 | | 20240328_5400.00 | Cleared |
-| 2024-03-29 | Check #1041 (Office Supply) | -450.00 | 1041 | CHK-1041 | Cleared |
-| 2024-03-30 | Check #1042 (Contractor) | -1,100.00 | 1042 | CHK-1042 | Uncleared |
-| 2024-03-31 | Customer Payment Deposit | 2,150.00 | | 20240331_2150.00 | Uncleared |
+| 2026-03-27 | Payroll Transfer | -3,200.00 | | 20240327_-3200.00 | Cleared |
+| 2026-03-28 | Client Invoice 1092 | 5,400.00 | | 20240328_5400.00 | Cleared |
+| 2026-03-29 | Check #1041 (Office Supply) | -450.00 | 1041 | CHK-1041 | Cleared |
+| 2026-03-30 | Check #1042 (Contractor) | -1,100.00 | 1042 | CHK-1042 | Uncleared |
+| 2026-03-31 | Customer Payment Deposit | 2,150.00 | | 20240331_2150.00 | Uncleared |
 
 ### Analysis of the Sample Discrepancies
 

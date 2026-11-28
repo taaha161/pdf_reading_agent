@@ -58,11 +58,11 @@ In the sample table above, Statement 4 opens at $14,200.00 instead of the $13,70
 Converting a full year of records manually or via generic cut-and-paste produces broken line wraps, misaligned decimal points, and phantom spaces. Follow this structured five-step method to convert the entire batch cleanly.
 
 ### Step 1: Collect and organize all 12 source PDFs
-Create a dedicated folder on your local computer labeled with the account name and year (for example, `Operating_Account_2023`). Download all twelve official statements directly from online banking. Rename each file using an ISO-standard date convention based on the statement ending date:
-- `2023-01-31_Statement.pdf`
-- `2023-02-28_Statement.pdf`
+Create a dedicated folder on your local computer labeled with the account name and year (for example, `Operating_Account_2026`). Download all twelve official statements directly from online banking. Rename each file using an ISO-standard date convention based on the statement ending date:
+- `2026-01-31_Statement.pdf`
+- `2026-02-28_Statement.pdf`
 - `...`
-- `2023-12-31_Statement.pdf`
+- `2026-12-31_Statement.pdf`
 
 Consistent file naming ensures that bulk extraction tools and local scripts process the files in strict chronological sequence.
 
@@ -96,12 +96,12 @@ Once your twelve statements sit in a single Excel sheet, build verification form
 
 | Date | Statement | Description | Debit | Credit | Running Balance | Calculated Check |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 2023-01-01 | — | *Opening Balance* | | | $12,500.00 | | 
-| 2023-01-03 | 2023-01.pdf | Office Supplies Direct | $145.20 | | $12,354.80 | $12,354.80 |
-| 2023-01-05 | 2023-01.pdf | Client Invoice #1042 | | $3,200.00 | $15,554.80 | $15,554.80 |
-| 2023-01-31 | 2023-01.pdf | Monthly Service Fee | $15.00 | | $15,539.80 | $15,539.80 |
-| 2023-02-02 | 2023-02.pdf | Cloud Hosting SaaS | $210.00 | | $15,329.80 | $15,329.80 |
-| 2023-02-15 | 2023-02.pdf | Client Retainer Wire | | $5,000.00 | $20,329.80 | $20,329.80 |
+| 2026-01-01 | — | *Opening Balance* | | | $12,500.00 | | 
+| 2026-01-03 | 2026-01.pdf | Office Supplies Direct | $145.20 | | $12,354.80 | $12,354.80 |
+| 2026-01-05 | 2026-01.pdf | Client Invoice #1042 | | $3,200.00 | $15,554.80 | $15,554.80 |
+| 2026-01-31 | 2026-01.pdf | Monthly Service Fee | $15.00 | | $15,539.80 | $15,539.80 |
+| 2026-02-02 | 2026-02.pdf | Cloud Hosting SaaS | $210.00 | | $15,329.80 | $15,329.80 |
+| 2026-02-15 | 2026-02.pdf | Client Retainer Wire | | $5,000.00 | $20,329.80 | $20,329.80 |
 
 *(Table contents represent sample hypothetical data for illustration purposes.)*
 
@@ -167,7 +167,7 @@ For sensitive client files, the platform includes an **incognito mode** that ext
 Using automated batch extraction, converting 12 monthly PDFs (typically 24 to 60 pages) takes under five minutes. Manually typing transactions or cleaning up raw copy-pasted data in a spreadsheet generally takes between four and eight hours depending on transaction volume.
 
 ### What should I do if my bank statement closing dates do not match calendar months?
-Do not attempt to split statement transactions across artificial calendar tabs. Instead, combine all 12 statements in chronological sequence in one master sheet, and use Excel's filtering or `SUMIFS` functions to aggregate income and expenses by specific calendar dates (such as `01/01/2023` to `12/31/2023`).
+Do not attempt to split statement transactions across artificial calendar tabs. Instead, combine all 12 statements in chronological sequence in one master sheet, and use Excel's filtering or `SUMIFS` functions to aggregate income and expenses by specific calendar dates (such as `01/01/2026` to `12/31/2026`).
 
 ### Can I convert 12 months of scanned paper statements into Excel?
 Yes. Bank Statement Scanner handles scanned PDFs using financial OCR models that identify table boundaries, dates, and currency values. For scanned documents, selecting Accurate mode uses 2 page credits per PDF page to deliver enhanced character recognition on low-resolution or skewed scans.

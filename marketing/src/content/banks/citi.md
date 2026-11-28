@@ -39,4 +39,5 @@ sources:
   - label: "Quicken Community: Citibank transaction history"
     url: "https://community.quicken.com/discussion/comment/20194582"
 reviewed: 2026-10-26
+relatedPost: "how-to-download-citi-statements"
 ---

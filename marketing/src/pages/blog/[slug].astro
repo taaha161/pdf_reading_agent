@@ -20,7 +20,7 @@ const { data } = post;
 const related = relatedPosts(post, await getCollection('blog'));
 
 const fmt = (d: Date) =>
-  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const isoDate = data.date.toISOString().slice(0, 10);
 // Only show/emit a modified date that is actually later than publishing.
 const updated = data.updated && data.updated > data.date ? data.updated : null;
