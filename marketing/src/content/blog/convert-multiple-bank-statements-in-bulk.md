@@ -39,7 +39,7 @@ Structure up front prevents chaos later:
 1. **Work through one account at a time.** Convert its statements in date order so periods stay in sequence and nothing crosses over.
 2. **Convert.** Extract dates, descriptions, amounts, and balances from each PDF into structured rows.
 3. **Review per account, not per file.** Confirm the earliest opening balance and the latest closing balance tie out across the full range, and that period-to-period balances chain correctly.
-4. **Dedupe at the seams.** Overlapping statement periods are the top cause of doubled transactions—check the boundaries where one file ends and the next begins.
+4. **Dedupe at the seams.** Overlapping statement periods are the top cause of doubled transactions—check the boundaries where one file ends and the next begins. Our guide to [combining bank statements into one spreadsheet](/blog/combine-bank-statements-into-one-spreadsheet) shows a duplicate check formula.
 5. **Export.** CSV for GL import, Excel when a human will review categories first.
 
 ## Keep accuracy from slipping as volume grows

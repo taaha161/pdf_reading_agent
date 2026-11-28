@@ -88,7 +88,7 @@ Many modern payment processors (such as Stripe, PayPal, Square, or point-of-sale
 *The Fix:* Use specialized bank statement capture tools that understand line-height spacing and vertical bounding containers, aggregating wrapped text blocks back into a single clean string cell.
 
 ### 2. Ambiguous Date Formats
-Financial institutions format calendar dates based on regional preferences. A US bank statement typically lists entries as `04/05/2024` (April 5th), whereas a UK, European, or Australian statement prints `04/05/2024` to represent May 4th.
+Financial institutions format calendar dates based on regional preferences. A US bank statement typically lists entries as `04/05/2026` (April 5th), whereas a UK, European, or Australian statement prints `04/05/2026` to represent May 4th.
 
 *The Pitfall:* Parsing dates indiscriminately can lead to corrupted ledgers where days and months swap halfway through the year (specifically when passing day 12 of each month).
 *The Fix:* Confirm that your converter allows you to set or auto-detect regional date schemas based on the issuing institution’s address or layout cues.

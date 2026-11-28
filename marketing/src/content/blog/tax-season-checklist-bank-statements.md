@@ -64,9 +64,9 @@ Save the PDFs using a standard, uniform naming convention so files sort chronolo
 `YYYY-MM_Institution_AccountLast4.pdf`
 
 For example:
-- `2024-01_Chase_Checking_1234.pdf`
-- `2024-02_Chase_Checking_1234.pdf`
-- `2024-01_Amex_CreditCard_5678.pdf`
+- `2026-01_Chase_Checking_1234.pdf`
+- `2026-02_Chase_Checking_1234.pdf`
+- `2026-01_Amex_CreditCard_5678.pdf`
 
 If you need help structuring your digital filing cabinets, review our guide on [how to organize and structure bank statements](/blog/bank-statement-organizer) to set up a logical folder structure that works year after year.
 
@@ -95,11 +95,11 @@ Here is a hypothetical example of how to present a normalized transaction schedu
 
 | Date | Description | Raw Amount | Type | Tax Treatment | Notes / Category |
 |---|---|---|---|---|---|
-| 2024-03-12 | Office Supplies Depot | $145.20 | Debit | Deductible Business Expense | Printer paper and ink cartridges |
-| 2024-03-15 | Client Payment Ref #4410 | $2,400.00 | Credit | Gross Business Revenue | Invoiced client project work |
-| 2024-03-18 | Grocery Supermarket | $88.50 | Debit | Owner Draw / Non-Deductible | Accidental personal use of business card |
-| 2024-03-22 | Airline - Flight to Conference | $412.00 | Debit | Deductible Travel Expense | Annual industry trade expo |
-| 2024-03-28 | Transfer to Personal Checking | $1,500.00 | Debit | Owner Distribution | Not an operational expense |
+| 2026-03-12 | Office Supplies Depot | $145.20 | Debit | Deductible Business Expense | Printer paper and ink cartridges |
+| 2026-03-15 | Client Payment Ref #4410 | $2,400.00 | Credit | Gross Business Revenue | Invoiced client project work |
+| 2026-03-18 | Grocery Supermarket | $88.50 | Debit | Owner Draw / Non-Deductible | Accidental personal use of business card |
+| 2026-03-22 | Airline - Flight to Conference | $412.00 | Debit | Deductible Travel Expense | Annual industry trade expo |
+| 2026-03-28 | Transfer to Personal Checking | $1,500.00 | Debit | Owner Distribution | Not an operational expense |
 
 Providing a table annotated like this allows your preparer to immediately map expenses to IRS Schedule C lines (such as Office Expenses or Travel) while excluding personal spending and equity draws from operational deductions.
 
@@ -139,7 +139,7 @@ Your responsibility does not end when your tax return is signed and filed. Tax a
 Follow these storage rules for your bank statements:
 - **Maintain digital backups in two locations:** Keep one copy on a secure local drive and an encrypted copy in a cloud storage service.
 - **Retain original PDFs:** Even if you convert your statements to Excel or CSV for bookkeeping purposes, keep the original bank-generated PDF. If an auditor questions an expense, they want to see the original institution statement, not a user-editable spreadsheet.
-- **Archive by tax year:** Create a dedicated folder for each tax year (for example, `Tax_Year_2024`) containing your filed return, final workpapers, depreciation schedules, and all corresponding monthly bank and credit card statements.
+- **Archive by tax year:** Create a dedicated folder for each tax year (for example, `Tax_Year_2026`) containing your filed return, final workpapers, depreciation schedules, and all corresponding monthly bank and credit card statements.
 
 ## Frequently Asked Questions
 

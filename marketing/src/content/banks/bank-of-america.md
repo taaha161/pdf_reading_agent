@@ -39,4 +39,5 @@ sources:
   - label: "Finaloop: Bank of America CSV upload"
     url: "https://help.finaloop.com/en/articles/9306344-bank-of-america-how-to-upload-your-csv-bank-statements"
 reviewed: 2026-10-26
+relatedPost: "how-to-download-bank-of-america-statements"
 ---

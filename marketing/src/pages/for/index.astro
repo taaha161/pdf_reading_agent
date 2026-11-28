@@ -48,6 +48,31 @@ const jsonLd = [
         </li>
       ))}
     </ul>
+    <h2 class="fori-h2">Which workflow is yours?</h2>
+    <p class="fori-p">
+      Bank Statement Scanner converts bank and credit card statement PDFs, digital or scanned, into categorized Excel or
+      CSV. Each statement is checked against its own printed balances. What changes by profession is what you do with
+      the rows afterwards:
+    </p>
+    <div class="fori-table-wrap">
+      <table class="fori-table">
+        <thead>
+          <tr><th scope="col">You are</th><th scope="col">Typical statements</th><th scope="col">What you need from them</th><th scope="col">Best export</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><a href="/for/accountants">Accountant</a></th><td>Client checking and card statements, often a year at a time</td><td>Workpapers that tie to the statement totals</td><td>Excel with the Reconciliation sheet</td></tr>
+          <tr><th scope="row"><a href="/for/bookkeepers">Bookkeeper</a></th><td>Catch-up stacks older than the bank feed reaches</td><td>Categorized rows to import, with gaps between months visible</td><td><a href="/bank-statement-to-quickbooks">QuickBooks</a> or <a href="/bank-statement-to-xero">Xero</a> CSV</td></tr>
+          <tr><th scope="row"><a href="/for/tax-preparers">Tax preparer</a></th><td>Business and personal statements at year end</td><td>Income and expenses grouped for Schedule C</td><td>Excel, filtered by category</td></tr>
+          <tr><th scope="row"><a href="/for/small-business-owners">Small business owner</a></th><td>Your own business checking and card statements</td><td>Clean books, or a file for your accountant or lender</td><td>QuickBooks, Xero or plain CSV</td></tr>
+          <tr><th scope="row"><a href="/for/real-estate">Agent or property manager</a></th><td>Several months from a buyer, borrower or tenant</td><td>Total deposits, large transfers, rent against income</td><td>Excel totals, plus chat to pull large deposits</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fori-p">
+      Converting many files at once? <a href="/bulk-bank-statement-converter">Bulk upload</a> takes up to 50 statement
+      PDFs and returns one combined workbook with a sheet per statement. Try 10 pages free without an account; signing
+      up adds 100 free pages for your first month.
+    </p>
     <p class="fori-note">
       Looking for a specific bank? See <a href="/convert">supported banks</a>. Weighing other tools? See
       <a href="/compare">comparisons</a>.
@@ -60,6 +85,13 @@ const jsonLd = [
   .fori h1 { font-size: clamp(30px, 5vw, 42px); margin: 0 0 14px; }
   .fori-lede { font-size: 18px; line-height: 1.65; color: var(--color-text-muted); max-width: 640px; margin: 0 0 32px; }
   .fori-note { margin-top: 36px; font-size: 15px; color: var(--color-text-muted); }
+  .fori-h2 { font-size: 26px; margin: 48px 0 12px; }
+  .fori-p { font-size: 16px; line-height: 1.65; color: var(--color-text-muted); max-width: 720px; margin: 0 0 18px; }
+  .fori-table-wrap { overflow-x: auto; margin: 0 0 22px; }
+  .fori-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 640px; }
+  .fori-table th, .fori-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
+  .fori-table thead th { font-size: 13px; color: var(--color-text-muted); font-weight: 600; }
+  .fori-table tbody th { font-weight: 600; white-space: nowrap; }
   .fori-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
   .fori-grid a {
     display: flex; flex-direction: column; gap: 6px; padding: 20px; height: 100%;

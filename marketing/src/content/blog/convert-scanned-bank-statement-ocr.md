@@ -134,8 +134,8 @@ When preparing scanned data for accounting applications, column structure is eve
 
 | Date | Description | Amount | Running Balance (Optional) |
 | :--- | :--- | :--- | :--- | 
-| 2024-01-15 | Office Supply Depot #402 | -124.50 | 5,420.10 |
-| 2024-01-18 | Client Wire Transfer Deposit | 1,850.00 | 7,270.10 |
+| 2026-01-15 | Office Supply Depot #402 | -124.50 | 5,420.10 |
+| 2026-01-18 | Client Wire Transfer Deposit | 1,850.00 | 7,270.10 |
 
 If you are feeding data into software like QuickBooks Online, Xero, or FreshBooks, follow these guidelines:
 

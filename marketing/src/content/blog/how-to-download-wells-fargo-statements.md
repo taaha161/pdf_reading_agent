@@ -80,13 +80,13 @@ Establish a standardized directory structure on your secure storage drive. Here 
 ```text
 Accounting_Records/
   ├── Wells_Fargo_Operating_Account_1234/
-  │   ├── 2024/
-  │   │   ├── 2024-01_WellsFargo_1234_Statement.pdf
-  │   │   ├── 2024-02_WellsFargo_1234_Statement.pdf
-  │   │   └── 2024-03_WellsFargo_1234_Statement.pdf
-  │   └── 2025/
+  │   ├── 2025/
+  │   │   ├── 2025-01_WellsFargo_1234_Statement.pdf
+  │   │   ├── 2025-02_WellsFargo_1234_Statement.pdf
+  │   │   └── 2025-03_WellsFargo_1234_Statement.pdf
+  │   └── 2026/
   └── Wells_Fargo_Credit_Card_5678/
-      └── 2024/
+      └── 2025/
 ```
 
 When storing sensitive banking PDFs, follow these security practices:

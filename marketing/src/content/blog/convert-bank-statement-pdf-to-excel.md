@@ -123,7 +123,7 @@ When converting your financial records, small data errors can snowball into bala
 Generic document parsers often try to preserve the visual appearance of a PDF by creating merged cells across columns. While this might look neat at first glance, merged cells break standard spreadsheet functionality: you cannot sort by date, apply autofilters, or write basic `VLOOKUP` and `INDEX/MATCH` functions until every merged cell is removed.
 
 ### 2. Ambiguous Date Formats
-Depending on where your bank is located and how the document was generated, dates might appear as `MM/DD/YYYY`, `DD/MM/YYYY`, or shorthand formats like `14 OCT`. If you import a statement with `04/05/2023`, Excel might interpret it as April 5th if your computer uses US regional settings, or May 4th under UK/European settings. Always inspect your dates post-conversion to ensure day and month values were not transposed.
+Depending on where your bank is located and how the document was generated, dates might appear as `MM/DD/YYYY`, `DD/MM/YYYY`, or shorthand formats like `14 OCT`. If you import a statement with `04/05/2026`, Excel might interpret it as April 5th if your computer uses US regional settings, or May 4th under UK/European settings. Always inspect your dates post-conversion to ensure day and month values were not transposed.
 
 ### 3. Missing Decimal Points from Low-Resolution Scans
 When converting scanned PDFs using poor OCR tools, faint decimal points frequently get lost. A transaction for `$1,400.50` can easily be misread as `$140,050.00`, throwing your balance calculations wildly out of alignment. Always perform a hash total or reconcile the running balance column against the statement ledger.

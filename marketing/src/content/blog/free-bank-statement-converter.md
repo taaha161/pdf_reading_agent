@@ -119,7 +119,7 @@ Even when using sophisticated conversion software, bank statements present uniqu
 Different banks use varying conventions for positive and negative cash flows. Some label money leaving the account as negative (`-150.00`), while others list it under a "Withdrawals" heading as a positive number (`150.00`) and rely on the table header to denote its meaning. During conversion, software can accidentally flip the signs, making expenses appear as income. Always check that your net total matches your statement's total cash flow direction.
 
 ### Date Format Ambiguity
-International statements can introduce date confusion. A transaction on February 5th might be written as `02/05/2024` in the United States, but as `05/02/2024` in the UK, Europe, or Australia. If your spreadsheet program interprets dates using your local regional settings while the bank statement originated elsewhere, dates can be scrambled or converted into arbitrary string values. Standardizing all dates to `YYYY-MM-DD` during the conversion stage solves this ambiguity.
+International statements can introduce date confusion. A transaction on February 5th might be written as `02/05/2026` in the United States, but as `05/02/2026` in the UK, Europe, or Australia. If your spreadsheet program interprets dates using your local regional settings while the bank statement originated elsewhere, dates can be scrambled or converted into arbitrary string values. Standardizing all dates to `YYYY-MM-DD` during the conversion stage solves this ambiguity.
 
 ### Sub-Tables and Multi-Section Statements
 Major retail banks frequently divide monthly statements into separate sections: deposits, ATM withdrawals, point-of-sale card charges, automated clearing house (ACH) drafts, service fees, and interest earned. Generic converters often extract only the primary section or merge sections haphazardly, creating fragmented rows. Ensure that your conversion tool successfully aggregates transactions from all document sub-tables into a unified sequential ledger.
@@ -135,9 +135,9 @@ Accounting platforms expect specific, predictable data formatting. If you intend
 
 ```
 Date,Description,Amount
-2024-03-01,Office Depot Supplies,-84.50
-2024-03-02,Client Retainer Payment,1200.00
-2024-03-04,Software Subscription,-15.00
+2026-03-01,Office Depot Supplies,-84.50
+2026-03-02,Client Retainer Payment,1200.00
+2026-03-04,Software Subscription,-15.00
 ```
 
 Most modern accounting platforms support two standard layout variations:
