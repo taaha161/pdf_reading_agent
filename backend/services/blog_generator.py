@@ -489,7 +489,27 @@ def _fetch_finance_image() -> bytes:
     img_url = hit.get("largeImageURL") or hit.get("webformatURL")
     img = httpx.get(img_url, timeout=60)
     img.raise_for_status()
-    return img.content
+    return _compress_hero(img.content)
+
+
+def _compress_hero(raw: bytes, max_px: int = 1120, target: int = 150_000) -> bytes:
+    """Shrink the hero (the post's LCP image) to its display width as a progressive JPEG.
+
+    Pixabay's largeImageURL is ~1280px and often 0.5-2 MB; the post shows it at 1120px.
+    """
+    import io
+
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    im.thumbnail((max_px, max_px), Image.LANCZOS)
+    for quality in (80, 75, 70, 65):
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=quality, optimize=True, progressive=True)
+        if buf.tell() <= target:
+            break
+    out = buf.getvalue()
+    return out if len(out) < len(raw) else raw
 
 
 # --- Gemini -------------------------------------------------------------------

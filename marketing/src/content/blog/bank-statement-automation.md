@@ -22,7 +22,7 @@ Whether you are managing client books, closing the month for an expanding busine
 
 ## What Is Bank Statement Automation and How Does It Work?
 
-At its core, bank statement automation is a pipeline that takes unstructured or semi-structured financial documents—such as digital PDFs, scanned documents, and image files—and translates their visual contents into normalized rows and columns. Unlike standard optical character recognition (OCR) that merely identifies letters on a page, financial data extraction software interprets the underlying transactional logic.
+At its core, bank statement automation is a pipeline that takes unstructured or semi-structured financial documents—such as digital PDFs, scanned documents, and image files—and translates their visual contents into normalized rows and columns. Unlike standard optical character recognition (OCR) that merely identifies letters on a page, financial data extraction software interprets the underlying transactional logic. To pick the extraction step, compare [bank statement extraction software](/blog/bank-statement-extraction-software-guide) by price and fit.
 
 A typical automation pipeline operates across four distinct phases:
 

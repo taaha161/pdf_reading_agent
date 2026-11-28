@@ -35,6 +35,24 @@ export const comparePages: ComparePageLink[] = [
     category: 'General AI',
     featured: true,
   },
+  {
+    href: '/compare/claude-for-bank-statements',
+    title: 'Bank Statement Scanner vs Claude',
+    body: 'Can Claude convert bank statements to Excel? Where it goes wrong and how to check it.',
+    category: 'General AI',
+  },
+  {
+    href: '/compare/gemini-for-bank-statements',
+    title: 'Bank Statement Scanner vs Gemini',
+    body: 'Can Gemini convert bank statements to Excel? Where it goes wrong and how to check it.',
+    category: 'General AI',
+  },
+  {
+    href: '/compare/copilot-for-bank-statements',
+    title: 'Bank Statement Scanner vs Copilot',
+    body: 'Can Copilot convert bank statements to Excel? Where it goes wrong and how to check it.',
+    category: 'General AI',
+  },
   ...competitors.map((c) => ({
     href: `/compare/${c.slug}`,
     title: `Bank Statement Scanner vs ${c.themName}`,
