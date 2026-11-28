@@ -23,7 +23,7 @@ Whether you manage client reconciliations for an accounting firm or organize per
 
 ## What Is a Bank Statement Converter and How Does It Work?
 
-At its core, a bank statement converter serves as an intelligent bridge between visual financial reports and raw accounting data. Unlike standard PDF-to-Word or generic document tools, dedicated bank statement extraction software is built specifically to recognize the distinct spatial structures of financial ledgers. This includes parsing tabular grids, associating transaction values with correct debit or credit columns, and tracking running balances across complex page splits.
+At its core, a bank statement converter serves as an intelligent bridge between visual financial reports and raw accounting data. Unlike standard PDF-to-Word or generic document tools, dedicated bank statement extraction software is built specifically to recognize the distinct spatial structures of financial ledgers. This includes parsing tabular grids, associating transaction values with correct debit or credit columns, and tracking running balances across complex page splits. If you are choosing a tool, our [bank statement extraction software](/blog/bank-statement-extraction-software-guide) comparison lists 12 options with current prices.
 
 The underlying conversion process typically relies on two primary data extraction methodologies: direct vector text parsing and Optical Character Recognition (OCR).
 

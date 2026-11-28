@@ -58,3 +58,8 @@ brag-output*/
 
 # Impeccable design tool workspace
 .impeccable/
+
+# SEO intelligence workspace (credentials + warehouse never committed)
+.seo/secrets/
+.seo/data/*.db
+.seo/.venv/
