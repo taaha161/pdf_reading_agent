@@ -190,6 +190,10 @@ export default function ScannerPage() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // Bulk upload (signed-in): { files, options } while the batch panel is shown, else null.
   const [bulk, setBulk] = useState(null);
+  // True while a bulk batch is still scanning; popups wait until it settles.
+  const [bulkActive, setBulkActive] = useState(false);
+  // Last statement finished in the current batch: the feedback prompt's job when no single result is open.
+  const [bulkJobId, setBulkJobId] = useState(null);
   // Guest dropped several PDFs: we scan the first and suggest an account for the rest.
   const [bulkGuestCount, setBulkGuestCount] = useState(0);
   const isLoggedIn = !!user;
@@ -221,17 +225,18 @@ export default function ScannerPage() {
     return () => clearTimeout(timer);
   }, [canEmailSpreadsheet, jobId]);
 
-  // Optional feedback prompt: a few seconds after the 2nd successful scan's results load,
-  // once per browser, and never on top of another popup.
+  // Optional feedback prompt: a few seconds after the 2nd successful scan's results load
+  // (or after a bulk batch finishes), once per browser, and never on top of another popup.
+  const feedbackJobId = jobId || bulkJobId;
   useEffect(() => {
-    if (!feedbackDue || !jobId || emailPopupOpen || showPasswordModal) return;
+    if (!feedbackDue || !feedbackJobId || bulkActive || emailPopupOpen || showPasswordModal) return;
     const timer = setTimeout(() => {
       markFeedbackPrompted();
       setFeedbackDue(false);
       setFeedbackOpen(true);
     }, FEEDBACK_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [feedbackDue, jobId, emailPopupOpen, showPasswordModal]);
+  }, [feedbackDue, feedbackJobId, bulkActive, emailPopupOpen, showPasswordModal]);
 
   const closeFeedback = useCallback(() => setFeedbackOpen(false), []);
 
@@ -241,10 +246,10 @@ export default function ScannerPage() {
   const reviewDue = isLoggedIn && reviewRewardDue(usage);
   const otherPopupOpen = feedbackOpen || feedbackDue || emailPopupOpen || showPasswordModal || chatOpen;
   useEffect(() => {
-    if (!reviewDue || reviewOpen || otherPopupOpen || loading || bulk) return;
+    if (!reviewDue || reviewOpen || otherPopupOpen || loading || bulkActive) return;
     const timer = setTimeout(() => setReviewOpen(true), FEEDBACK_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [reviewDue, reviewOpen, otherPopupOpen, loading, bulk]);
+  }, [reviewDue, reviewOpen, otherPopupOpen, loading, bulkActive]);
 
   const closeReview = useCallback(
     (claimed) => {
@@ -521,12 +526,16 @@ export default function ScannerPage() {
       applyUsage(data);
       refreshUsage();
       trackEvent("scan_completed", { rows: (data.transactions || []).length, logged_in: true, bulk: true });
+      if (data.job_id) setBulkJobId(data.job_id);
+      if (noteScanForFeedback()) setFeedbackDue(true);
     },
     [applyUsage, refreshUsage],
   );
 
   const closeBulk = () => {
     setBulk(null);
+    setBulkActive(false);
+    setBulkJobId(null);
     clearResults();
   };
 
@@ -722,6 +731,7 @@ export default function ScannerPage() {
             onScanned={handleBulkScanned}
             onOpen={showScanResult}
             onClose={closeBulk}
+            onActiveChange={setBulkActive}
             openJobId={jobId}
           />
         )}
@@ -1028,7 +1038,7 @@ export default function ScannerPage() {
         />
       )}
 
-      {feedbackOpen && <FeedbackPrompt jobId={jobId} isLoggedIn={isLoggedIn} onClose={closeFeedback} />}
+      {feedbackOpen && <FeedbackPrompt jobId={feedbackJobId} isLoggedIn={isLoggedIn} onClose={closeFeedback} />}
 
       {reviewOpen && !feedbackOpen && (
         <ReviewRewardCard pagesLeft={Math.max(0, usage?.pages_remaining ?? 0)} onClose={closeReview} />

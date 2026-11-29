@@ -53,8 +53,9 @@ function stageLabel(progress) {
  * - onScanned(data): a file finished (data = the scan result; update usage etc.)
  * - onOpen(data, fileName): show one statement's full results on the page
  * - onClose(): leave bulk mode
+ * - onActiveChange(active): true while files are scanning/queued, false once the batch settles
  */
-export default function BulkUpload({ files, options, maxBytes, onScanned, onOpen, onClose, openJobId }) {
+export default function BulkUpload({ files, options, maxBytes, onScanned, onOpen, onClose, onActiveChange, openJobId }) {
   const [items, setItems] = useState(() => makeItems(files.slice(0, MAX_BULK_FILES), maxBytes));
   const [dropped] = useState(Math.max(0, files.length - MAX_BULK_FILES));
   const [outOfPages, setOutOfPages] = useState(null); // { pages_required, pages_remaining } from the 402
@@ -126,6 +127,10 @@ export default function BulkUpload({ files, options, maxBytes, onScanned, onOpen
   const needPassword = items.filter((i) => i.status === "password").length;
   const finished = items.length - items.filter((i) => i.status === "queued" || i.status === "scanning").length;
   const rows = done.reduce((n, i) => n + (i.result?.transactions?.length || 0), 0);
+
+  useEffect(() => {
+    onActiveChange?.(active);
+  }, [active, onActiveChange]);
 
   useEffect(() => {
     if (active || trackedDone.current || !done.length) return;
