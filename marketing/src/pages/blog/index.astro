@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { SITE_URL, SITE_NAME, canonical } from '../../consts';
+import { SITE_URL, SITE_NAME, AUTHOR, canonical } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -35,8 +35,8 @@ const jsonLd = [
 ---
 
 <Base
-  title="Bank Statement Conversion & Bookkeeping Blog"
-  description="Guides on converting bank statement PDFs to CSV and Excel, automating month-end close, and bookkeeping for accountants and small businesses."
+  title="Bank Statement to Excel, CSV and QuickBooks Guides | Blog"
+  description="Guides on converting bank statement PDFs to Excel and CSV, importing into QuickBooks and Xero, checking accuracy, and speeding up month-end bookkeeping."
   path="/blog"
   jsonLd={jsonLd}
 >
@@ -67,7 +67,7 @@ const jsonLd = [
                 </div>
                 <h2 class="post-card-title">{post.data.title}</h2>
                 <p class="post-card-excerpt">{post.data.excerpt}</p>
-                <span class="post-card-read">{post.data.readTime}</span>
+                <span class="post-card-read">By {AUTHOR.name} · {post.data.readTime}</span>
               </div>
             </a>
           </li>
