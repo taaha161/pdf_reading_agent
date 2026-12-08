@@ -11,7 +11,7 @@ import FounderBlock from '../components/FounderBlock.astro';
 import StickyCta from '../components/StickyCta.astro';
 import { comparePages } from '../comparePages';
 import {
-  SITE_URL, SITE_NAME, SITE_TAGLINE, SUPPORT_EMAIL, LEGAL_ENTITY, SAME_AS, canonical, ORG_ID, WEBSITE_ID, APP_ID,
+  SITE_URL, SITE_NAME, SITE_TAGLINE, SUPPORT_EMAIL, SUPPORT_PHONE_E164, LEGAL_ENTITY, SAME_AS, canonical, ORG_ID, WEBSITE_ID, APP_ID,
   FREE_ANON_PAGES, FREE_SIGNUP_PAGES, FREE_LABEL, PLAN_PRICE, PLAN_PAGES, PAGE_PACKS, BULK_PACK, ACCURATE_MULTIPLIER, PRICING_SUMMARY,
 } from '../consts';
 
@@ -104,6 +104,7 @@ const jsonLd = [
       '@type': 'ContactPoint',
       email: SUPPORT_EMAIL,
       contactType: 'customer support',
+      telephone: SUPPORT_PHONE_E164,
       url: canonical('/contact'),
     },
   },

@@ -6,6 +6,9 @@ export const SITE_DESCRIPTION =
   'Convert bank statement PDFs into categorized Excel or CSV, then ask the AI for any transactions (like everything from John) and download just those.';
 export const OG_IMAGE = `${SITE_URL}/og-image.png?v=2`; // bump v to refresh social caches
 export const SUPPORT_EMAIL = 'team@bankstatementscanner.com';
+/** Support phone, shown on /about and /contact and in Organization schema. */
+export const SUPPORT_PHONE = '+1 (847) 834-4295';
+export const SUPPORT_PHONE_E164 = '+18478344295';
 export const LEGAL_ENTITY = 'CARC Labs LLC';
 
 /** Stable JSON-LD @ids so every page's entities resolve to one Organization, WebSite and app. */
@@ -87,6 +90,8 @@ export const FOUNDER: null | {
 
 /** Byline on every blog post (visible and in BlogPosting JSON-LD). */
 export const AUTHOR = { name: 'Taaha Rauf', url: 'https://carclabs.com', org: 'CARC Labs' } as const;
+/** Founder, named on /about and as Organization.founder (the homepage FounderBlock still needs FOUNDER). */
+export const FOUNDER_NAME = AUTHOR.name;
 
 /** Hero product video. Leave src empty to show the static demo only. */
 export const HERO_VIDEO = { src: '', poster: '' };

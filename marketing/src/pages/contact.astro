@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SUPPORT_EMAIL, SITE_NAME, canonical, ORG_ID } from '../consts';
+import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_E164, SITE_NAME, canonical, ORG_ID } from '../consts';
 
 const subjectOptions = [
   'General question',
@@ -20,7 +20,7 @@ const jsonLd = [
       '@id': ORG_ID,
       name: SITE_NAME,
       url: canonical('/'),
-      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SUPPORT_EMAIL, availableLanguage: 'English' },
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SUPPORT_EMAIL, telephone: SUPPORT_PHONE_E164, availableLanguage: 'English' },
     },
   },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -87,8 +87,9 @@ const jsonLd = [
         <h2>What to expect</h2>
         <p>
           A real person reads every message. We reply to the email address you provide, usually
-          within one business day. There is no phone queue and no chatbot—just a direct answer
-          from the team that builds Bank Statement Scanner.
+          within one business day. No chatbot, just a direct answer from the team that builds
+          Bank Statement Scanner. Prefer to talk? Call
+          <a href={`tel:${SUPPORT_PHONE_E164}`}>{SUPPORT_PHONE}</a> (US).
         </p>
       </div>
 
