@@ -79,7 +79,14 @@ const rows = sample.transactions;
         e.preventDefault();
         dlg.showModal();
         try {
-          ((window as any).dataLayer = (window as any).dataLayer || []).push({ event: 'sample_view', where: el.dataset.openSample || 'page' });
+          const w = window as any;
+          const where = el.dataset.openSample || 'page';
+          (w.dataLayer = w.dataLayer || []).push({ event: 'sample_view', where });
+          // GA4 event via the Google tag (GTM has no GA4 event tags), same shape as the app's trackEvent.
+          let landing_page: string | null = null;
+          try { landing_page = sessionStorage.getItem('bss_landing'); } catch {}
+          if (typeof w.gtag !== 'function') w.gtag = function () { w.dataLayer.push(arguments); };
+          w.gtag('event', 'sample_open', { where, page: location.pathname, ...(landing_page ? { landing_page } : {}) });
         } catch {}
       });
     });

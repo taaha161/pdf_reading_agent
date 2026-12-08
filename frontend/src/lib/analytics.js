@@ -1,4 +1,7 @@
-// GA4 events for the funnel: scan_completed, sign_up, spreadsheet_emailed.
+// GA4 events for the funnel: file_upload, scan_completed, sign_up, export_download,
+// sample_open, ai_query, spreadsheet_emailed. Every event carries landing_page, the first
+// page of the visit (set by the marketing site, marketing/src/layouts/Base.astro), so
+// organic conversions can be traced to /convert, /compare and the format pages.
 //
 // GTM (GTM-TKPGJ7DD) only loads the Google tag (G-75SRB0NNXY); it has no GA4
 // event tags, so a plain dataLayer.push({ event }) never reaches GA4. gtag()
@@ -19,6 +22,13 @@ export function trackEvent(name, params = {}) {
         w.dataLayer.push(arguments);
       };
     }
+    let landing = null;
+    try {
+      landing = sessionStorage.getItem("bss_landing");
+    } catch {
+      /* storage blocked */
+    }
+    if (landing && params.landing_page === undefined) params = { ...params, landing_page: landing };
     w.gtag("event", name, params);
   } catch {
     /* analytics must never break the app */
