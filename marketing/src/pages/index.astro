@@ -353,6 +353,7 @@ const features = [
         <h2>Guides for your bank</h2>
         <ul role="list">
           {banks.map((b) => <li><a href={`/convert/${b.data.slug}`}>{b.data.name}</a></li>)}
+          <li><a href="/credit-card-statement-converter">Credit card statements</a></li>
           <li><a href="/convert">All supported banks</a></li>
         </ul>
       </div>

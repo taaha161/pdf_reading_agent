@@ -34,6 +34,7 @@ export async function GET() {
     link('Home', '/', 'product overview, pricing and FAQ'),
     link('Scanner (app)', '/scanner', 'upload a statement PDF and export structured data'),
     link('Bank statement to Excel converter', '/bank-statement-to-excel', 'statement PDF to .xlsx: Transactions sheet (numeric Debit/Credit/Balance, Category) plus a Reconciliation sheet'),
+    link('Credit card statement converter', '/credit-card-statement-converter', 'card statement PDFs (Amex, Chase, Capital One, Discover, Citi...) to Excel/CSV; charges as debits, payments as credits; checked against previous/new balance'),
     link('Bank statement OCR', '/scanned-bank-statement-ocr', 'scanned/faxed/photographed statement PDFs read with OCR, then checked against printed balances'),
     link('Bank statement to CSV converter', '/bank-statement-to-csv', 'statement PDF to CSV: date, description, debit, credit, balance, category; balance-checked'),
     link('Bulk bank statement converter', '/bulk-bank-statement-converter', 'convert up to 50 statement PDFs at once into one combined workbook'),
