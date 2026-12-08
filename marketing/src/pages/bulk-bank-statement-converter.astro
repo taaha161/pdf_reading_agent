@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_NAME, FREE_SIGNUP_PAGES, PRICING_SUMMARY, canonical } from '../consts';
+import { SITE_NAME, FREE_SIGNUP_PAGES, PRICING_SUMMARY, canonical, WEBSITE_ID } from '../consts';
 
 const PATH = '/bulk-bank-statement-converter';
 const MAX_FILES = 50; // frontend MAX_BULK_FILES / backend MAX_BULK_STATEMENTS
@@ -43,7 +43,7 @@ const jsonLd = [
     '@type': 'WebPage',
     name: 'Bulk bank statement converter',
     url: canonical(PATH),
-    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: canonical('/') },
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
   },
   {
     '@context': 'https://schema.org',

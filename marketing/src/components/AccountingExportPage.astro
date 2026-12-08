@@ -5,7 +5,7 @@
  * The file layouts here must match backend/services/accounting_export.py.
  */
 import Base from '../layouts/Base.astro';
-import { SITE_NAME, FREE_SIGNUP_PAGES, FREE_ANON_PAGES, canonical } from '../consts';
+import { SITE_NAME, FREE_SIGNUP_PAGES, FREE_ANON_PAGES, canonical, WEBSITE_ID } from '../consts';
 
 interface Item { title: string; body: string }
 interface Faq { q: string; a: string }
@@ -37,7 +37,7 @@ const steps: Item[] = [
 ];
 
 const jsonLd = [
-  { '@context': 'https://schema.org', '@type': 'WebPage', name: p.seoTitle, url: canonical(p.path), isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: canonical('/') } },
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: p.seoTitle, url: canonical(p.path), isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') } },
   {
     '@context': 'https://schema.org',
     '@type': 'HowTo',

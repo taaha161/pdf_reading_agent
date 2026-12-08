@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_NAME, canonical } from '../consts';
+import { SITE_NAME, canonical, WEBSITE_ID } from '../consts';
 import AskStatement from './AskStatement.astro';
 import { comparePages } from '../comparePages';
 
@@ -53,7 +53,7 @@ const jsonLd = [
     description: p.description,
     url,
     dateModified: p.checked,
-    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: canonical('/') },
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
   },
   {
     '@context': 'https://schema.org',

@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SUPPORT_EMAIL, SITE_NAME, canonical } from '../consts';
+import { SUPPORT_EMAIL, SITE_NAME, canonical, WEBSITE_ID } from '../consts';
 
 const measures = [
   {
@@ -35,7 +35,7 @@ const jsonLd = [
     '@type': 'WebPage',
     name: `Security & Privacy — ${SITE_NAME}`,
     url: canonical('/security'),
-    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: canonical('/') },
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
   },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: canonical('/') },
