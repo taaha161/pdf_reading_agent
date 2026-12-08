@@ -4,29 +4,53 @@ import { SUPPORT_EMAIL, SITE_NAME, canonical, WEBSITE_ID } from '../consts';
 
 const measures = [
   {
-    title: 'Encrypted in transit',
-    body: 'Every upload and download happens over HTTPS (TLS). Your statement data is encrypted between your browser and our servers.',
+    title: 'Encrypted in transit and at rest',
+    body: 'Every upload and download uses HTTPS (TLS). Saved data sits in an encrypted database, and the extracted statement text gets a second layer of encryption with our own application key.',
+  },
+  {
+    title: 'Your PDF is not kept',
+    body: 'The statement file is held only while it is being read and is deleted as soon as the scan finishes, whether or not you have an account.',
   },
   {
     title: 'Incognito mode',
-    body: 'Process a statement without saving it to your account. In incognito mode your file and its extracted data are not retained after your session.',
+    body: 'Convert a statement without saving anything to your account. The transactions are shown to you and then discarded.',
   },
   {
-    title: 'You control retention',
-    body: 'Saved jobs stay in your account until you delete them. Request full deletion of your data at any time by emailing our team.',
+    title: 'No training on your data',
+    body: 'We do not train AI models on your statements, and neither do the two AI services that read them.',
+  },
+  {
+    title: 'No bank login',
+    body: 'We read the PDF you upload. We never connect to your bank or ask for online-banking credentials.',
   },
   {
     title: 'Payments handled by Stripe',
-    body: 'We never see or store your card number. All billing is processed by Stripe, a PCI-DSS Level 1 certified payment provider.',
+    body: 'We never see or store your card number. Billing runs through Stripe, a PCI-DSS Level 1 certified provider.',
   },
-  {
-    title: 'Minimal data collection',
-    body: 'We collect what is needed to run the service and nothing more. What we collect, why, and how long we keep it is detailed in our Privacy Policy.',
-  },
-  {
-    title: 'Your files, your export',
-    body: 'Extracted data is yours to export as CSV or Excel. The original PDF remains your system of record; we help you produce the structured copy.',
-  },
+];
+
+/** Plain answers to "where, how long, who reads it". Every row must match the Privacy Policy. */
+const handling = [
+  { item: 'Uploaded PDF file', answer: 'Deleted as soon as the scan finishes. Never stored in your account.' },
+  { item: 'Extracted transactions', answer: 'Signed in: kept in your account until you delete the job or your account. No account, or incognito mode: not saved.' },
+  { item: 'Where data is stored', answer: 'United States. Database: Supabase, US East (North Virginia). Processing servers: Render, US West (Oregon).' },
+  { item: 'Encryption in transit', answer: 'HTTPS (TLS) between your browser, our servers and every service that touches your statement.' },
+  { item: 'Encryption at rest', answer: 'The database disk is encrypted (AES-256). Extracted statement text is also encrypted with our own application key, so database access alone cannot read it.' },
+  { item: 'Who reads the PDF', answer: 'Datalab extracts the text. It is SOC 2 Type II compliant, works under a signed data processing agreement, and deletes your file and its results right after we receive them.' },
+  { item: 'Who categorizes the rows', answer: 'Google’s paid Gemini API categorizes transactions and answers chat questions. Under its paid terms, Google does not use this data to train its models.' },
+  { item: 'Used for AI training?', answer: 'No. Not by us, not by Datalab, not by Google.' },
+  { item: 'Error logs and analytics', answer: 'Configured to exclude statement contents and transaction details.' },
+  { item: 'Deleting your data', answer: 'Delete any saved job in the app, or email us to delete your account and everything in it.' },
+];
+
+const faqs = [
+  { q: 'Is it safe to upload bank statements to a converter?', a: 'It is when you know where the file goes. Here the PDF travels over HTTPS, is read by one extraction service under a signed data processing agreement, and is deleted when the scan ends. Only the extracted transactions are saved, and only if you are signed in and not in incognito mode.' },
+  { q: 'How long are my uploaded statements kept?', a: 'The PDF file is not kept: it is deleted as soon as the scan finishes. The extracted transactions stay in your account until you delete them or your account. Without an account, or in incognito mode, nothing is saved.' },
+  { q: 'Where are my files stored?', a: 'In the United States. Saved transactions live in an encrypted Supabase database in US East (North Virginia), and statements are processed on Render servers in US West (Oregon). The PDF itself is never stored.' },
+  { q: 'Which AI reads my bank statements?', a: 'Two services. Datalab extracts the text from the PDF and deletes the file right after. Google’s paid Gemini API categorizes the transactions and answers chat questions. Neither uses your statements to train models, and neither do we.' },
+  { q: 'Do you sell or share my data?', a: 'No. We do not sell your financial data or share it for advertising. We collect only what is needed to run the service, as described in our Privacy Policy.' },
+  { q: 'Can I use this for client work?', a: 'Yes. Accountants and bookkeepers use it on client statements every day. Incognito mode and per-job deletion let you match your own data-handling policy, and we can answer vendor security questionnaires by email.' },
+  { q: 'Are you SOC 2 certified?', a: 'Not yet, and we do not claim to be. Our document extraction partner, Datalab, is SOC 2 Type II compliant, and card payments are handled by Stripe, which is PCI-DSS Level 1 certified.' },
 ];
 
 const jsonLd = [
@@ -37,6 +61,7 @@ const jsonLd = [
     url: canonical('/security'),
     isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
   },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: canonical('/') },
     { '@type': 'ListItem', position: 2, name: 'Security', item: canonical('/security') },
@@ -73,36 +98,39 @@ const jsonLd = [
     </div>
 
     <div class="sec-detail">
+      <h2 id="handling-h">Data handling at a glance</h2>
+      <div class="sec-table-wrap">
+        <table class="sec-table" aria-labelledby="handling-h">
+          <tbody>
+            {handling.map((h) => (
+              <tr><th scope="row">{h.item}</th><td>{h.answer}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       <h2>How a conversion is handled</h2>
       <p>
-        When you upload a statement, the file is sent over an encrypted HTTPS connection and
-        processed to extract transaction dates, descriptions, and amounts. The AI reads only the
-        document you provide—it does not connect to your bank and never asks for online-banking
-        credentials. Once extraction finishes, you review the results and export them to CSV or
-        Excel. That export is the point of the product: you keep a clean, structured copy while
-        the original PDF stays your system of record.
+        When you upload a statement, the file goes over an encrypted HTTPS connection to our servers and on to
+        Datalab, which extracts the text. As soon as we have the text, Datalab deletes the file and its results,
+        and a sweep every 10 minutes removes any file that was not deleted right away. The text is
+        then sent to Google’s paid Gemini API to find and categorize each transaction. Every row is checked
+        against the balances printed on the statement, and you review the result before exporting it to Excel
+        or CSV.
       </p>
       <p>
-        If you use incognito mode, the uploaded file and its extracted data are not retained after
-        your session ends, so nothing is written to your account history. When you are signed in,
-        saved jobs remain available until you delete them—so you decide how long anything is kept.
-        You can request full deletion of your account and its data at any time.
+        Signed in, the extracted transactions are saved to your account so you can come back to them, until you
+        delete the job or your account. In incognito mode, or without an account, nothing is saved. The PDF
+        itself is never stored either way.
       </p>
+
       <h2>Questions we are asked most</h2>
-      <p>
-        <strong>Do you sell or share my data?</strong> No. We do not sell your financial data or
-        share it for advertising. We collect only what is needed to run the service, as described
-        in our Privacy Policy.
-      </p>
-      <p>
-        <strong>Who processes payments?</strong> All billing runs through Stripe, a PCI-DSS
-        Level 1 certified provider. We never see or store your full card number.
-      </p>
-      <p>
-        <strong>Can I use this for client work?</strong> Yes. Accountants and bookkeepers use it
-        on client statements every day; retention controls and incognito mode let you match your
-        own data-handling policies.
-      </p>
+      {faqs.map((f) => (
+        <>
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </>
+      ))}
     </div>
 
     <div class="sec-foot">
@@ -136,6 +164,12 @@ const jsonLd = [
   .sec-detail h2 { font-size: 22px; margin: 28px 0 12px; }
   .sec-detail p { color: var(--color-text-muted); font-size: 16px; line-height: 1.7; margin: 0 0 14px; }
   .sec-detail strong { color: var(--color-text); }
+  .sec-detail h3 { font-size: 18px; margin: 22px 0 6px; color: var(--color-text); }
+  .sec-table-wrap { overflow-x: auto; }
+  .sec-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .sec-table th, .sec-table td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid var(--color-border); line-height: 1.55; }
+  .sec-table th { width: 32%; font-weight: 600; color: var(--color-text); }
+  .sec-table td { color: var(--color-text-muted); }
 
   .sec-foot {
     margin-top: 36px; padding: 22px 24px; background: var(--color-primary-subtle);
