@@ -6,6 +6,186 @@
       "permanent": true
     },
     {
+      "source": "/Blog",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/Blog/:path*",
+      "destination": "/blog/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/BLOG",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/BLOG/:path*",
+      "destination": "/blog/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/ABOUT",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/ABOUT/:path*",
+      "destination": "/about/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/About",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/About/:path*",
+      "destination": "/about/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/SECURITY",
+      "destination": "/security",
+      "permanent": true
+    },
+    {
+      "source": "/SECURITY/:path*",
+      "destination": "/security/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/Security",
+      "destination": "/security",
+      "permanent": true
+    },
+    {
+      "source": "/Security/:path*",
+      "destination": "/security/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/CONTACT",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/CONTACT/:path*",
+      "destination": "/contact/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/Contact",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/Contact/:path*",
+      "destination": "/contact/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/Convert",
+      "destination": "/convert",
+      "permanent": true
+    },
+    {
+      "source": "/Convert/:path*",
+      "destination": "/convert/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/CONVERT",
+      "destination": "/convert",
+      "permanent": true
+    },
+    {
+      "source": "/CONVERT/:path*",
+      "destination": "/convert/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/Compare",
+      "destination": "/compare",
+      "permanent": true
+    },
+    {
+      "source": "/Compare/:path*",
+      "destination": "/compare/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/COMPARE",
+      "destination": "/compare",
+      "permanent": true
+    },
+    {
+      "source": "/COMPARE/:path*",
+      "destination": "/compare/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/FOR",
+      "destination": "/for",
+      "permanent": true
+    },
+    {
+      "source": "/FOR/:path*",
+      "destination": "/for/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/For",
+      "destination": "/for",
+      "permanent": true
+    },
+    {
+      "source": "/For/:path*",
+      "destination": "/for/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/Privacy-policy",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/Privacy-policy/:path*",
+      "destination": "/privacy-policy/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/PRIVACY-POLICY",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/PRIVACY-POLICY/:path*",
+      "destination": "/privacy-policy/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/TERMS-OF-SERVICE",
+      "destination": "/terms-of-service",
+      "permanent": true
+    },
+    {
+      "source": "/TERMS-OF-SERVICE/:path*",
+      "destination": "/terms-of-service/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/Terms-of-service",
+      "destination": "/terms-of-service",
+      "permanent": true
+    },
+    {
+      "source": "/Terms-of-service/:path*",
+      "destination": "/terms-of-service/:path*",
+      "permanent": true
+    },
+    {
       "source": "/blog/bank-statement-automation-guide",
       "destination": "/blog/bank-statement-automation",
       "permanent": true
