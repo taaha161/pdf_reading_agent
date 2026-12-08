@@ -34,6 +34,7 @@ export async function GET() {
     link('Home', '/', 'product overview, pricing and FAQ'),
     link('Scanner (app)', '/scanner', 'upload a statement PDF and export structured data'),
     link('Bank statement to Excel converter', '/bank-statement-to-excel', 'statement PDF to .xlsx: Transactions sheet (numeric Debit/Credit/Balance, Category) plus a Reconciliation sheet'),
+    link('Bank statement OCR', '/scanned-bank-statement-ocr', 'scanned/faxed/photographed statement PDFs read with OCR, then checked against printed balances'),
     link('Bank statement to CSV converter', '/bank-statement-to-csv', 'statement PDF to CSV: date, description, debit, credit, balance, category; balance-checked'),
     link('Bulk bank statement converter', '/bulk-bank-statement-converter', 'convert up to 50 statement PDFs at once into one combined workbook'),
     link('Bank statement PDF to QuickBooks', '/bank-statement-to-quickbooks', 'import-ready QuickBooks Online CSV (Date, Description, Amount) from a statement PDF'),

@@ -4,7 +4,7 @@ title: "How to Scan Bank Statements to Excel and CSV Accurately"
 seoTitle: "Scan Bank Statements to Excel: Complete Step-by-Step Guide"
 excerpt: "Learn how to scan bank statements and convert PDF or paper records into accurate Excel and CSV files. Speed up reconciliation and eliminate manual entry."
 date: 2026-10-02
-updated: 2026-11-25
+updated: 2026-12-08
 category: "How-to"
 readTime: "11 min read"
 image: "/blog/images/convert-scanned-bank-statement-ocr.jpg"
@@ -64,7 +64,7 @@ For physical records, ensure pages are flat and smooth before feeding them into 
 If you have native PDFs directly from an online banking portal, keep them in their original digital format. Never print a clean digital PDF just to run it through a hardware scanner—converting digital text to paper and back to digital introduces unnecessary errors.
 
 ### Step 2: Upload to Bank Statement Scanner
-Open [Bank Statement Scanner](/) and drag your statement files into the upload window. Because processing engines can handle both scanned image PDFs and vector PDFs, you can upload single-page documents, hundred-page consolidated records, or batch batches simultaneously.
+Open the [bank statement OCR converter](/scanned-bank-statement-ocr) and drag your statement files into the upload window. Because processing engines can handle both scanned image PDFs and vector PDFs, you can upload single-page documents, hundred-page consolidated records, or batch batches simultaneously.
 
 ### Step 3: Run Extraction and Review Flags
 The platform processes the document through its financial extraction engine. Within seconds, the software maps your transactions into a visual tabular interface. Check any flagged items; reputable tools highlight uncertain characters or rows where the internal math doesn't reconcile against the printed balance.

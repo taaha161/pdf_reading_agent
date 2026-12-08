@@ -1,0 +1,78 @@
+---
+import FormatPage from '../components/FormatPage.astro';
+import { FREE_SIGNUP_PAGES, ACCURATE_MULTIPLIER } from '../consts';
+---
+
+<FormatPage
+  path="/scanned-bank-statement-ocr"
+  crumb="Bank statement OCR"
+  eyebrow="Bank statement OCR"
+  ctaKey="ocr"
+  seoTitle="Bank Statement OCR: Convert Scanned Statements to Excel"
+  description={`Scanned bank statement PDF? OCR reads every row, then checks the totals against the printed balances before you export to Excel or CSV. Try ${FREE_SIGNUP_PAGES} pages free.`}
+  h1="OCR for scanned bank statements"
+  highlight="scanned"
+  lede="Paper statements, faxed copies and phone scans saved as PDF don’t contain any text a spreadsheet can use. Upload one and OCR reads every date, description and amount, then each row is checked against the balances printed on the statement, so a misread digit shows up before it reaches Excel or CSV."
+  steps={[
+    { title: 'Upload the scanned PDF', body: 'A scanned paper statement, a faxed copy, or phone photos saved as one PDF. Older months from a box of paper work as well as last month.' },
+    { title: 'OCR reads the rows', body: 'Text is recognized on every page, then each transaction is pulled out into date, description, money in, money out and balance, and given a category.' },
+    { title: 'Check, then export', body: 'The rows are compared with the statement’s running balances and summary box. Fix anything flagged, then download Excel, CSV, QuickBooks or Xero.' },
+  ]}
+  sample={{
+    title: 'From a scan to rows you can use',
+    caption: 'Example rows extracted from a scanned statement (illustrative)',
+    header: ['Date', 'Description', 'Debit', 'Credit', 'Balance'],
+    rows: [
+      ['', 'Opening balance', '', '', '2,310.44'],
+      ['06/02', 'CHECK 1187', '250.00', '', '2,060.44'],
+      ['06/05', 'DEPOSIT', '', '1,480.00', '3,540.44'],
+      ['06/11', 'ELECTRIC CO AUTOPAY', '96.12', '', '3,444.32'],
+      ['', 'Closing balance', '', '', '3,444.32'],
+    ],
+    numericCols: [2, 3, 4],
+    note: 'Illustrative rows. Because the scan prints a running balance, every row can be checked: 2,310.44 − 250.00 must equal 2,060.44, and so on down the page.',
+  }}
+  spec={{
+    title: 'What makes a scan convert well',
+    intro: 'OCR accuracy depends mostly on the image. These are the things that matter most, in order.',
+    rows: [
+      { name: 'Resolution', holds: 'Scan at 300 dpi. Lower resolutions blur small digits, which is where OCR mistakes cost the most.' },
+      { name: 'Straight pages', holds: 'Use a flatbed or a scanning app that straightens the page. Skewed or curled pages split columns.' },
+      { name: 'Whole page in frame', holds: 'Include the edges and the summary box. The opening and closing balances are what the check compares the rows against.' },
+      { name: 'All pages, in order', holds: 'Combine every page of the statement into one PDF, first page first, so the running balance carries from page to page.' },
+      { name: 'Contrast', holds: 'Black text on a light background. Avoid shadows across the page and highlighter over the amounts.' },
+      { name: 'Hard scans', holds: `Faint, dense or unusual layouts? Choose Accurate mode in the scanner. It reads more carefully and uses ${ACCURATE_MULTIPLIER} pages of credit per PDF page.` },
+    ],
+  }}
+  explainer={{
+    title: 'How bank statement OCR works',
+    paragraphs: [
+      '<strong>OCR (optical character recognition)</strong> turns the picture of a page into text. On its own that only gives you lines of characters: dates, words and numbers in reading order, with no idea which number is a withdrawal and which is a balance.',
+      'The second step is <strong>extraction</strong>. The text is read as a bank statement: transaction rows are separated from headers, page footers and marketing blurbs, descriptions that wrap onto two lines are joined, and each amount goes into money in, money out or balance.',
+      'The third step is the one most OCR tools skip: <strong>checking</strong>. A statement prints its own answer key, the running balance and the summary totals. Comparing the extracted rows with them catches a 6 read as an 8 or a dropped line. Statements that print no balances are marked as not checkable rather than passed. Digital PDFs from online banking skip the OCR step entirely; see the <a href="/bank-statement-to-excel">Excel</a> and <a href="/bank-statement-to-csv">CSV</a> converters.',
+    ],
+  }}
+  features={[
+    { title: 'Checked, not just read', body: 'The Reconciliation sheet in the Excel download shows the statement’s printed totals next to what the rows add up to, with any difference.' },
+    { title: 'Old statements too', body: 'Catch-up bookkeeping, tax years and loan files often mean paper. Scan the box and convert it, up to 50 PDFs at a time with <a href="/bulk-bank-statement-converter">bulk upload</a>.' },
+    { title: 'Any bank', body: 'Recognition doesn’t depend on a template per bank, so community banks and credit unions work as well as Chase or Wells Fargo.' },
+    { title: 'Ready for your books', body: 'Export to Excel, CSV, or an import-ready <a href="/bank-statement-to-quickbooks">QuickBooks Online</a> or <a href="/bank-statement-to-xero">Xero</a> file.' },
+    { title: 'Your scan isn’t kept', body: 'The PDF is deleted as soon as the scan finishes, and incognito mode saves nothing at all. See <a href="/security">security</a>.' },
+    { title: 'Credit card statements', body: 'Scanned card statements convert the same way, with charges as debits and payments as credits.' },
+  ]}
+  faqs={[
+    { q: 'How does bank statement OCR work?', a: 'OCR turns the scanned image into text, extraction sorts that text into transactions (date, description, money in, money out, balance), and a check compares the rows with the balances printed on the statement to catch misread or missing lines.' },
+    { q: 'Can I convert a scanned bank statement to Excel?', a: 'Yes. Upload the scanned PDF, review the rows and the balance check, and download Excel. The workbook includes a Reconciliation sheet showing whether the rows match the statement’s totals.' },
+    { q: 'How accurate is OCR on bank statements?', a: 'On clear 300 dpi scans it is very accurate, and the balance check tells you when it isn’t: if a digit is misread, the running balance or the totals won’t match and the rows to look at are pointed out. Faint or skewed scans need more review.' },
+    { q: 'Can I upload photos of my statement?', a: 'Combine the photos into one PDF first (most phone scanning apps and the Notes or Files app can do this), one page per photo in order. The scanner accepts PDF files.' },
+    { q: 'What if my scan is hard to read?', a: `Choose Accurate mode in the scanner. It reads faint, dense or unusual layouts more carefully and uses ${ACCURATE_MULTIPLIER} pages of credit per PDF page instead of one.` },
+    { q: 'Does OCR cost extra?', a: `No. Scanned and digital PDFs cost the same per page in the default mode. You get 10 pages free without an account and ${FREE_SIGNUP_PAGES} more when you sign up.` },
+  ]}
+  related={[
+    { href: '/blog/convert-scanned-bank-statement-ocr', label: 'Guide: converting scanned statements' },
+    { href: '/bank-statement-to-excel', label: 'Bank statement to Excel' },
+    { href: '/blog/catch-up-bookkeeping-bank-statements', label: 'Catch-up bookkeeping' },
+    { href: '/blog/check-converted-bank-statement-for-errors', label: 'Check a converted statement for errors' },
+  ]}
+  closing="Turn that box of paper statements into a spreadsheet."
+/>
