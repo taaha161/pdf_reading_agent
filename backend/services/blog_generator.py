@@ -247,6 +247,7 @@ STATIC_PAGES: dict[str, str] = {
     "/bulk-bank-statement-converter": "Bulk bank statement converter: many PDFs to Excel at once",
     "/bank-statement-to-csv": "Bank statement to CSV converter: PDF to clean CSV files",
     "/bank-statement-to-excel": "Bank statement to Excel converter: PDF to XLSX",
+    "/scanned-bank-statement-ocr": "Bank statement OCR: convert scanned statements to Excel",
     "/bank-statement-to-quickbooks": "Convert bank statement PDFs to a QuickBooks Online CSV",
     "/bank-statement-to-xero": "Convert bank statement PDFs to a Xero statement CSV",
     "/convert/chase-bank-statement-to-excel": "Convert Chase bank statements to Excel",
