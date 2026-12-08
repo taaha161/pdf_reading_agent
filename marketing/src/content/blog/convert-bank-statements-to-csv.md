@@ -4,7 +4,7 @@ title: "How to Convert Bank Statements to CSV: Complete Step-by-Step Guide"
 seoTitle: "Convert Bank Statements to CSV: Complete Guide"
 excerpt: "Learn how to convert bank statements to CSV quickly and accurately. Extract transaction data from digital or scanned PDFs for Excel, QuickBooks, and Xero."
 date: 2026-10-01
-updated: 2026-11-25
+updated: 2026-12-08
 category: "How-to"
 readTime: "12 min read"
 image: "/blog/images/convert-bank-statements-to-csv.jpg"
@@ -49,7 +49,7 @@ Converting your statements into an organized spreadsheet does not require progra
    Download your PDF statements directly from your bank's online banking portal. If working with physical paperwork, scan the documents using a flatbed scanner at 300 DPI (dots per inch) in black-and-white or grayscale, ensuring the pages are straight and uncreased. Avoid taking angled smartphone photos with harsh glare or shadows whenever possible.
 
 2. **Upload to the Converter**
-   Navigate to a dedicated conversion tool like [Bank Statement Scanner](/). Drag and drop your target PDF statement into the secure upload interface. If you are handling an entire fiscal year or multiple accounts, look for options to [convert multiple bank statements in bulk](/blog/convert-multiple-bank-statements-in-bulk) to process dozens of monthly files simultaneously rather than converting them one by one.
+   Navigate to a dedicated conversion tool like our [bank statement to CSV converter](/bank-statement-to-csv). Drag and drop your target PDF statement into the secure upload interface. If you are handling an entire fiscal year or multiple accounts, look for options to [convert multiple bank statements in bulk](/blog/convert-multiple-bank-statements-in-bulk) to process dozens of monthly files simultaneously rather than converting them one by one.
 
 3. **Review and Validate Extracted Data**
    Once the automated extraction engine finishes processing the file, open the interactive data preview. Compare the extracted opening and closing balances with the original statement. Check that transaction descriptions are intact, decimal points are accurately placed, and debits and credits fall into their correct designated columns.
