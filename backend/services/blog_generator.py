@@ -237,6 +237,27 @@ TOPICS: list[dict] = [
      "secondary": [], "angle": "normalizing merchant names with formulas"},
     {"slug": "analyze-bank-statements-for-divorce-or-litigation", "keyword": "forensic bank statement analysis",
      "secondary": [], "angle": "tracing transactions for legal matters"},
+    # Dec 2026 SEO audit (Hamid A.) content plan: topics not already queued or published.
+    {"slug": "converted-statement-does-not-match-closing-balance", "keyword": "bank statement closing balance does not match",
+     "secondary": ["converted bank statement balance wrong"], "angle": "finding the missing, doubled or flipped row"},
+    {"slug": "bank-statement-csv-format", "keyword": "bank statement csv format",
+     "secondary": ["bank statement csv columns"], "angle": "columns, date formats and signed vs debit/credit amounts"},
+    {"slug": "excel-power-query-vs-bank-statement-converter", "keyword": "power query bank statement pdf",
+     "secondary": ["excel get data from pdf bank statement"], "angle": "a timed accuracy test on the same statements"},
+    {"slug": "bank-statement-parser", "keyword": "bank statement parser",
+     "secondary": ["parse bank statement pdf"], "angle": "what a parser does and when to build vs buy"},
+    {"slug": "xero-precoded-vs-standard-statement-import", "keyword": "xero precoded statement import",
+     "secondary": ["xero csv import template"], "angle": "which Xero CSV template to use and why"},
+    {"slug": "bank-statement-to-google-sheets", "keyword": "bank statement to google sheets",
+     "secondary": ["import bank statement into google sheets"], "angle": "three methods compared"},
+    {"slug": "bank-statement-date-formats-in-excel", "keyword": "fix bank statement dates in excel",
+     "secondary": ["excel dates from bank statement"], "angle": "day-first vs month-first and missing years"},
+    {"slug": "how-ai-reads-a-bank-statement", "keyword": "how ai reads a bank statement",
+     "secondary": [], "angle": "plain-English explainer of OCR, extraction and checking"},
+    {"slug": "bank-statement-glossary", "keyword": "bank statement terms",
+     "secondary": ["bank statement glossary"], "angle": "running balance, posting date, ACH, debit vs credit for bookkeepers"},
+    {"slug": "bank-statement-balance-check-template", "keyword": "bank statement reconciliation template excel",
+     "secondary": [], "angle": "a free template to check any converter's output"},
 ]
 
 # Non-blog pages that already own a search intent. The similarity guard checks
