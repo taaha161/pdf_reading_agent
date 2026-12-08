@@ -28,7 +28,7 @@ faqs:
   - q: "Can I combine a year of Apple Card statements?"
     a: "Yes. Convert each monthly PDF, then combine the rows in Excel and sort by date."
   - q: "Is it free to try?"
-    a: "Convert up to 10 pages without an account, and get 100 pages free in your first month after signing up, no card needed."
+    a: "Convert up to 10 pages without an account, and get 25 more pages free after signing up, no card needed."
 sources:
   - label: "Apple Support: Download your Apple Card statements or export your transactions"
     url: "https://support.apple.com/en-ae/102284"

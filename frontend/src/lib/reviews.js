@@ -8,7 +8,7 @@ export const G2_REVIEW_URL =
   import.meta.env.VITE_G2_REVIEW_URL ?? "https://www.g2.com/products/bank-statement-scanner/take_survey";
 export const TRUSTPILOT_REVIEW_URL = import.meta.env.VITE_TRUSTPILOT_REVIEW_URL || "";
 export const REVIEW_REWARD_PAGES = 100; // keep in sync with backend store.REVIEW_REWARD_PAGES
-export const REVIEW_PROMPT_AT_PAGES = 50;
+export const REVIEW_PROMPT_AT_PAGES = 10;
 export const REVIEW_PROMPT_AFTER_SCANS = 3;
 
 const DISMISSED_KEY = "bss_review_reward_dismissed_at";
@@ -39,8 +39,10 @@ export function reviewRewardDue(usage) {
   if (!G2_REVIEW_URL || !usage?.authenticated) return false;
   if (usage.review_claim != null) return false; // pending, granted, rejected or unknown
   const left = usage.pages_remaining;
-  const runningLow = left != null && left <= REVIEW_PROMPT_AT_PAGES;
-  const regular = (usage.scan_count ?? 0) >= REVIEW_PROMPT_AFTER_SCANS;
+  const scans = usage.scan_count ?? 0;
+  // Running low only counts after a scan: a new account starts with just a few free pages.
+  const runningLow = scans > 0 && left != null && left <= REVIEW_PROMPT_AT_PAGES;
+  const regular = scans >= REVIEW_PROMPT_AFTER_SCANS;
   if (!runningLow && !regular) return false;
   return !dismissedRecently();
 }

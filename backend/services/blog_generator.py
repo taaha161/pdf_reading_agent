@@ -672,8 +672,8 @@ categories). A bulk batch can be downloaded as one QuickBooks or Xero file. It d
 make .QBO/OFX/QFX/IIF files (no QuickBooks Desktop or Quicken), does NOT sync or post to
 accounting software, and does NOT reconcile statements against a ledger or books.
 Pricing (only if relevant, state exactly): priced per PDF page. 10 pages free
-without an account; 100 pages free for the first month after signup, no credit
-card; then $10/month for 150 pages; subscribers can add page packs of 10 for $2,
+without an account; 25 more pages free after signup, no credit card and no
+expiry; then $10/month for 150 pages; subscribers can add page packs of 10 for $2,
 30 for $5, or 100 for $10; without a subscription, a 450-page pack for $49.99.
 Pack pages never expire. Accurate mode uses 2 pages per PDF page.
 

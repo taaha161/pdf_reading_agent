@@ -17,8 +17,10 @@ logger = logging.getLogger("pdf_processor_app.billing")
 # --- Page pricing ---
 # Billing unit is a PDF page, counted before any processing.
 FREE_ANON_PAGES = 10  # without an account, per client IP (lifetime)
-FREE_SIGNUP_PAGES = 100  # one-time grant on signup...
-FREE_SIGNUP_DAYS = 30  # ...valid for the first 30 days
+FREE_SIGNUP_PAGES = 25  # one-time grant on signup: enough to try 1-2 statements
+# The grant doesn't expire. Stored as a far-future free_expires_at so grants made
+# before Dec 2026 (100 pages / 30 days) keep working unchanged.
+FREE_SIGNUP_DAYS = 36500
 PLAN_PAGES = 150  # $10/month plan: pages per billing cycle (reset, no rollover)
 PLAN_PRICE_CENTS = 1000
 # Page packs: id -> (pages, price in cents). Pack pages never expire.
@@ -259,6 +261,9 @@ def create_checkout_session(
             if trial_days and not _has_had_subscription(customer_id):
                 subscription_data["trial_period_days"] = trial_days
                 subscription_data["metadata"]["offer"] = offer.strip().lower()
+            if trial_days and "trial_period_days" in subscription_data:
+                # No card was taken (see payment_method_collection below): end the trial cleanly.
+                subscription_data["trial_settings"] = {"end_behavior": {"missing_payment_method": "cancel"}}
             promo: dict = {"allow_promotion_codes": True}
             coupon_id = None
             if discount and not _has_had_subscription(customer_id):  # first subscription only
@@ -275,6 +280,8 @@ def create_checkout_session(
                 client_reference_id=user_id,
                 subscription_data=subscription_data,
                 metadata={"user_id": user_id, **ga_meta},
+                # Don't ask for a card when nothing is due today (free-month promo codes, trials).
+                payment_method_collection="if_required",
                 **promo,
             )
         else:

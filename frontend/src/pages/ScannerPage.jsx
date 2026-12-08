@@ -124,8 +124,8 @@ function matchRowIndices(transactions, rows) {
   return out;
 }
 
-const CHAT_NOTICE = `Create a free account to ask questions about your statement. Your first month includes ${FREE_SIGNUP_PAGES} pages free.`;
-const BULK_NOTICE = `Create a free account to upload many statements at once. Your first month includes ${FREE_SIGNUP_PAGES} pages free.`;
+const CHAT_NOTICE = `Create a free account to ask questions about your statement. You get ${FREE_SIGNUP_PAGES} pages free.`;
+const BULK_NOTICE = `Create a free account to upload many statements at once. You get ${FREE_SIGNUP_PAGES} pages free.`;
 const FILE_SIZE_NOTICE = `Free accounts can upload PDFs up to ${formatMB(MAX_FILE_BYTES_SIGNED_IN)}.`;
 
 const FEEDBACK_SCAN_COUNT_KEY = "bss_scan_count";
@@ -743,7 +743,7 @@ export default function ScannerPage() {
               <button type="button" className="scanner-alert-link" onClick={goToSignup}>
                 Create a free account
               </button>{" "}
-              to get {FREE_SIGNUP_PAGES} free pages this month, or view the sample below.
+              to get {FREE_SIGNUP_PAGES} more pages free, or view the sample below.
             </p>
           )}
           {isGuest && (

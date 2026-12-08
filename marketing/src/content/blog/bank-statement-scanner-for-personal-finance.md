@@ -43,7 +43,7 @@ Converting them to a spreadsheet lets you total spending by category and month, 
 
 ### Is it free to convert my own statements?
 
-You can convert 10 pages without an account. A free account gives 100 pages for the first month with no credit card.
+You can convert 10 pages without an account. A free account adds 25 more pages, with no credit card.
 
 ### Can I ask questions about my statement?
 

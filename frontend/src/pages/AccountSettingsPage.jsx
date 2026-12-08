@@ -347,7 +347,7 @@ export default function AccountSettingsPage() {
         <section className="account-settings-section" id="billing">
           <h2 className="account-settings-section-title">Billing</h2>
           <p className="account-settings-description">
-            You pay per PDF page. Your first month includes {FREE_SIGNUP_PAGES} free pages.
+            You pay per PDF page. New accounts get {FREE_SIGNUP_PAGES} free pages.
           </p>
           {balance === null && <div className="account-settings-billing-skeleton" aria-hidden="true" />}
           {balance !== null && (

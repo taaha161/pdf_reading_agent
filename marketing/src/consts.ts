@@ -27,8 +27,7 @@ export const MAX_UPLOAD_MB_PAID = 50;
  * A "page" is one PDF page; High accuracy mode uses ACCURATE_MULTIPLIER pages per PDF page.
  */
 export const FREE_ANON_PAGES = 10; // without an account
-export const FREE_SIGNUP_PAGES = 100; // free for the first month after signup, no card
-export const FREE_SIGNUP_DAYS = 30;
+export const FREE_SIGNUP_PAGES = 25; // one-time grant on signup, no card, never expires
 export const PLAN_PRICE = 10; // USD per month
 export const PLAN_PAGES = 150; // pages per month on the plan (reset each cycle)
 export const ACCURATE_MULTIPLIER = 2;
@@ -44,11 +43,11 @@ export const BULK_PACK = { pages: 450, price: 49.99 } as const;
 export const BULK_PACK_TEXT = `${BULK_PACK.pages} pages for $${BULK_PACK.price}`;
 
 /** Short free-offer label for CTAs and badges. */
-export const FREE_LABEL = `${FREE_SIGNUP_PAGES} pages free your first month`;
+export const FREE_LABEL = `${FREE_SIGNUP_PAGES} pages free`;
 /** One-paragraph pricing answer, reused by FAQs across the site. */
 export const PRICING_SUMMARY =
-  `You pay per PDF page. Try ${FREE_ANON_PAGES} pages free without an account. Sign up and your first month includes ` +
-  `${FREE_SIGNUP_PAGES} pages free, no credit card required. After that, the plan is $${PLAN_PRICE} a month for ` +
+  `You pay per PDF page. Try ${FREE_ANON_PAGES} pages free without an account. Sign up for ` +
+  `${FREE_SIGNUP_PAGES} more pages free, no credit card required. After that, the plan is $${PLAN_PRICE} a month for ` +
   `${PLAN_PAGES} pages, and subscribers can add page packs anytime: ${PACKS_TEXT} (paused if you cancel, back when you resubscribe). Not ready to subscribe? Buy ` +
   `${BULK_PACK_TEXT} once. Pack pages never expire. Cancel anytime.`;
 

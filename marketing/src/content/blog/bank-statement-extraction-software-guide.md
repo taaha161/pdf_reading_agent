@@ -27,7 +27,7 @@ Prices below come from each vendor's own pricing page, checked in November 2026.
 
 | Tool | Type | Starting price | Free option | Best for |
 |---|---|---|---|---|
-| Bank Statement Scanner | Browser converter | $10/month for 150 pages | 10 pages without an account; 100 pages free for your first month | A few statements a month, checked against their balances |
+| Bank Statement Scanner | Browser converter | $10/month for 150 pages | 10 pages without an account; 25 pages free | A few statements a month, checked against their balances |
 | [DocuClipper](/compare/docuclipper-alternative) | Statement converter | $20.30/month billed annually (60 pages) | 14-day trial, up to 120 pages | Accounting firms that want QuickBooks and Xero formats |
 | [Bankstatemently](/compare/bankstatemently-alternative) | Statement converter | Page plans (400 or 1,000 pages a month) | 10 pages a month | Linking months balance to balance, API access |
 | [BankStatementLab](/compare/bankstatementlab-alternative) | Statement converter | $9/month for 50 pages | 5 credits a month | OFX export and API access on a small budget |
@@ -42,7 +42,7 @@ Prices below come from each vendor's own pricing page, checked in November 2026.
 
 ### Free bank statement extraction software
 
-If you need a free option, there are three kinds. **Tabula** is free and open source, but it only reads digital PDFs and you select each table yourself. **Free tiers** such as Bankstatemently's 10 pages a month or Parsio's 30 credits handle an occasional statement. **Free trials** (Bank Statement Scanner's first month, DocuClipper's 14 days, Docsumo's 1,000 pages) let you test a real backlog before you pay. Whatever you pick, check that the converted rows add up to the statement's closing balance before you rely on them. For more, see our [free bank statement converter guide](/blog/free-bank-statement-converter).
+If you need a free option, there are three kinds. **Tabula** is free and open source, but it only reads digital PDFs and you select each table yourself. **Free tiers** such as Bankstatemently's 10 pages a month or Parsio's 30 credits handle an occasional statement. **Free trials** (Bank Statement Scanner's 25 free pages, DocuClipper's 14 days, Docsumo's 1,000 pages) let you test a real backlog before you pay. Whatever you pick, check that the converted rows add up to the statement's closing balance before you rely on them. For more, see our [free bank statement converter guide](/blog/free-bank-statement-converter).
 
 ## What Is Bank Statement Extraction Software and How Does It Work?
 

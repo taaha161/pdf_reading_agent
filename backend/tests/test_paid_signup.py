@@ -197,6 +197,7 @@ def test_guest_checkout_applies_referral_coupon():
     assert kw["metadata"]["flow"] == "paid_signup" and kw["metadata"]["referral_code"] == "hassan20"
     assert kw["subscription_data"]["metadata"]["flow"] == "paid_signup"
     assert "/welcome?session_id={CHECKOUT_SESSION_ID}" in kw["success_url"]
+    assert kw["payment_method_collection"] == "if_required"
 
 
 def test_guest_checkout_without_code_allows_promo_codes():
