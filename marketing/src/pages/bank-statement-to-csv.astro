@@ -1,0 +1,79 @@
+---
+import FormatPage from '../components/FormatPage.astro';
+import { FREE_SIGNUP_PAGES } from '../consts';
+---
+
+<FormatPage
+  path="/bank-statement-to-csv"
+  crumb="Bank statement to CSV"
+  eyebrow="Bank statement to CSV converter"
+  ctaKey="csv"
+  seoTitle="Bank Statement to CSV Converter: PDF to Clean CSV Files"
+  description={`Convert PDF bank statements to CSV with separate debit and credit columns and a balance check on every statement. Scanned PDFs work too. Try ${FREE_SIGNUP_PAGES} pages free.`}
+  h1="Convert bank statement PDFs to CSV"
+  highlight="CSV"
+  lede="Upload a bank or credit card statement PDF and download a plain CSV: one row per transaction, money in and money out in their own columns, and every row checked against the balances printed on the statement. It opens in Excel, Google Sheets, Numbers, or any tool that reads CSV."
+  steps={[
+    { title: 'Upload the PDF', body: 'Any bank or credit card statement: a digital PDF from online banking, a scanned paper statement, or a password-protected file.' },
+    { title: 'Check the rows', body: 'Every transaction is extracted, categorized and checked against the statement’s running balances and summary box. Anything that doesn’t add up is pointed out before you download.' },
+    { title: 'Download CSV', body: 'Pick CSV in the download menu, with or without the category column. Converting many statements? Bulk upload gives you one CSV for all of them.' },
+  ]}
+  sample={{
+    title: 'What the CSV looks like',
+    caption: 'First rows of the sample CSV (fictional Northwind Demo Bank statement)',
+    header: ['date', 'description', 'debit', 'credit', 'category'],
+    rows: [
+      ['03/01', 'ADOBE *CREATIVE CLOUD', '54.99', '', 'Software'],
+      ['03/02', 'ACH DEPOSIT ACME CO INVOICE 1042', '', '4200.00', 'Income'],
+      ['03/03', 'GOOGLE *WORKSPACE', '28.80', '', 'Software'],
+      ['03/04', 'DELTA AIR LINES 0062347718', '386.40', '', 'Travel'],
+      ['03/07', 'GUSTO PAYROLL PPD 7781', '2915.00', '', 'Payroll'],
+    ],
+    numericCols: [2, 3],
+    note: 'These are the first rows of our sample file, made by the same exporter you download from. This statement prints no running balance, so the file has no balance column.',
+  }}
+  spec={{
+    title: 'The CSV format, column by column',
+    intro: 'The file is UTF-8 with one header row. Columns appear in this order; a column is left out when the statement has nothing to put in it.',
+    rows: [
+      { name: 'date', holds: 'The transaction date as printed on the statement, for example 03/01 or Mar 1.' },
+      { name: 'description', holds: 'The payee or description line, exactly as the bank printed it.' },
+      { name: 'debit', holds: 'Money out, as a plain number with two decimals (54.99). No currency symbol, no thousands separator, no minus sign.' },
+      { name: 'credit', holds: 'Money in, in the same number format. Each row fills either debit or credit, never both.' },
+      { name: 'balance', holds: 'The running balance after the transaction. Only included when the statement prints one, and then the file also starts with an “Opening balance” row and ends with a “Closing balance” row, like the statement does.' },
+      { name: 'category', holds: 'A category such as Income, Payroll, Software or Travel. Choose “Without categories” in the download menu to drop this column.' },
+    ],
+  }}
+  explainer={{
+    title: 'CSV, Excel, or an accounting import?',
+    paragraphs: [
+      'Pick <strong>CSV</strong> when another tool will read the file: a database, a script, a budgeting app, or a spreadsheet you build yourself. It is plain text, so nothing is hidden in formatting, and the debit and credit columns sum without cleanup.',
+      'Pick <a href="/blog/convert-bank-statement-pdf-to-excel">Excel</a> when a person will review the rows. The workbook adds a frozen header, filters, number formatting, category totals and a Reconciliation sheet that shows the statement’s printed totals next to what the rows add up to.',
+      'Importing into accounting software? The <a href="/bank-statement-to-quickbooks">QuickBooks Online</a> and <a href="/bank-statement-to-xero">Xero</a> exports are CSVs too, but in the exact layout each app’s bank import expects: one signed amount column, every date rewritten to one format with the year, and no balance rows.',
+    ],
+  }}
+  features={[
+    { title: 'Checked against the statement', body: 'Rows are compared with the running balances and the summary box (opening balance, money in, money out, closing balance). A missed, doubled or flipped row is flagged before it reaches your file.' },
+    { title: 'Debit and credit kept apart', body: 'Money in and money out sit in separate columns, the way the statement shows them, so you can total each with one SUM and never guess a sign.' },
+    { title: 'Scanned and locked PDFs', body: 'Paper statements scanned to PDF are read with OCR, and password-protected PDFs open with the password you enter. See <a href="/blog/convert-scanned-bank-statement-ocr">how scanned statement OCR works</a>.' },
+    { title: 'A year in one CSV', body: 'Drop up to 50 statements into <a href="/bulk-bank-statement-converter">bulk upload</a> and download one CSV with a statement column naming the file each row came from.' },
+    { title: 'Only the rows you need', body: 'Ask the statement in plain English, like “every payment to Gusto”, and download just the matching rows as CSV, with totals.' },
+    { title: '100+ banks', body: 'Chase, Bank of America, Wells Fargo, Amex and many more. Each <a href="/convert">bank guide</a> shows where to download the PDF.' },
+  ]}
+  faqs={[
+    { q: 'How do I convert a bank statement PDF to CSV?', a: 'Upload the PDF to the scanner, review the extracted rows and the balance check, then choose CSV in the download menu. Most statements take under a minute, and you can try it free without an account.' },
+    { q: 'What columns does the CSV have?', a: 'date, description, debit, credit, then balance when the statement prints running balances, and category unless you download without categories. Debit and credit are plain numbers with two decimals.' },
+    { q: 'Can I import the CSV into QuickBooks or Xero?', a: 'Use the dedicated QuickBooks Online or Xero download instead. They are CSVs in the exact layout each app’s bank import expects, with one signed amount column and a single date format.' },
+    { q: 'Does it work with scanned bank statements?', a: 'Yes. Scanned PDFs are read with OCR, then checked against the statement’s balances the same way as digital PDFs. Clear, straight scans give the best results.' },
+    { q: 'Can I convert several statements into one CSV?', a: 'Yes. With a free account, bulk upload takes up to 50 statement PDFs and gives you one CSV with a statement column, plus one Excel workbook if you prefer.' },
+    { q: 'Is the bank statement to CSV converter free?', a: `You can convert 10 pages free without an account and ${FREE_SIGNUP_PAGES} more when you sign up, no card needed. After that you pay per page, with a monthly plan or a one-time page pack.` },
+    { q: 'Are my statements stored?', a: 'The PDF is deleted as soon as the scan finishes. Extracted rows are saved to your account only if you are signed in and not in incognito mode, and you can delete them any time.' },
+  ]}
+  related={[
+    { href: '/blog/convert-bank-statements-to-csv', label: 'Guide: converting bank statements to CSV' },
+    { href: '/blog/convert-bank-statement-pdf-to-excel', label: 'Guide: bank statement PDF to Excel' },
+    { href: '/bank-statement-to-quickbooks', label: 'QuickBooks export' },
+    { href: '/bulk-bank-statement-converter', label: 'Bulk upload' },
+  ]}
+  closing="Stop retyping statements into spreadsheets."
+/>

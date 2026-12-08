@@ -1,0 +1,203 @@
+---
+/**
+ * Landing page for one output format or input type (CSV, Excel, scanned/OCR, credit card).
+ * Each page passes its own copy, sample rows, column spec and FAQs, so the pages stay distinct
+ * rather than a word swap. Column layouts must match backend/services/{csv,xlsx}_export.py.
+ */
+import Base from '../layouts/Base.astro';
+import SecurityStrip from './SecurityStrip.astro';
+import SampleExport from './SampleExport.astro';
+import { SITE_NAME, FREE_SIGNUP_PAGES, FREE_ANON_PAGES, canonical, WEBSITE_ID, APP_ID } from '../consts';
+
+interface Item { title: string; body: string }
+interface Faq { q: string; a: string }
+interface Props {
+  path: string;
+  crumb: string; // breadcrumb label, e.g. "Bank statement to CSV"
+  eyebrow: string;
+  seoTitle: string;
+  description: string;
+  h1: string;
+  highlight: string; // part of the h1 wrapped in the highlighter
+  lede: string;
+  ctaKey: string;
+  steps: Item[];
+  sample: { title: string; caption: string; header: string[]; rows: string[][]; numericCols: number[]; note: string };
+  spec: { title: string; intro?: string; rows: { name: string; holds: string }[] };
+  explainer?: { title: string; paragraphs: string[] };
+  features: Item[];
+  faqs: Faq[];
+  related: { href: string; label: string }[];
+  closing: string;
+}
+
+const p = Astro.props;
+const url = canonical(p.path);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: p.seoTitle,
+    description: p.description,
+    url,
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
+    about: { '@id': APP_ID },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: p.h1,
+    step: p.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: s.body })),
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: p.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: canonical('/') },
+    { '@type': 'ListItem', position: 2, name: p.crumb, item: url },
+  ] },
+];
+const [before, after] = p.h1.split(p.highlight);
+---
+
+<Base title={p.seoTitle} description={p.description} path={p.path} jsonLd={jsonLd}>
+  <section class="container fx-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / {p.crumb}</nav>
+    <p class="eyebrow">{p.eyebrow}</p>
+    <h1>{before}<span class="hl">{p.highlight}</span>{after}</h1>
+    <p class="lede">{p.lede}</p>
+    <div class="actions">
+      <a class="ink-btn" href="/scanner" data-cta={`${p.ctaKey}_scanner`}>Convert a statement free</a>
+      <a class="line-btn" href="#sample" data-open-sample={p.ctaKey} data-cta={`${p.ctaKey}_sample`}>View sample export</a>
+    </div>
+    <p class="note">{FREE_ANON_PAGES} pages free without an account · {FREE_SIGNUP_PAGES} more when you sign up · No credit card</p>
+  </section>
+
+  <SecurityStrip />
+
+  <section class="container block" aria-labelledby="steps-h">
+    <h2 id="steps-h">How it works</h2>
+    <ol class="steps" role="list">
+      {p.steps.map((s, i) => (
+        <li class="sheet step">
+          <span class="step-n" aria-hidden="true">{i + 1}</span>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="container block" aria-labelledby="file-h">
+    <div class="sheet file">
+      <h2 id="file-h">{p.sample.title}</h2>
+      <div class="mini-wrap"><table class="mini">
+        <caption class="sr-only">{p.sample.caption}</caption>
+        <thead><tr>{p.sample.header.map((h, i) => <th class={p.sample.numericCols.includes(i) ? 'num' : ''}>{h}</th>)}</tr></thead>
+        <tbody>
+          {p.sample.rows.map((r) => <tr>{r.map((c, i) => <td class={p.sample.numericCols.includes(i) ? 'num' : ''}>{c}</td>)}</tr>)}
+        </tbody>
+      </table></div>
+      <p class="fine">{p.sample.note} <a href="#sample" data-open-sample={`${p.ctaKey}_file`}>See the full sample and download it</a>.</p>
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="spec-h">
+    <h2 id="spec-h">{p.spec.title}</h2>
+    {p.spec.intro && <p class="intro">{p.spec.intro}</p>}
+    <div class="sheet spec">
+      <table class="spec-table">
+        <tbody>
+          {p.spec.rows.map((r) => <tr><th scope="row">{r.name}</th><td>{r.holds}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {p.explainer && (
+    <section class="container block prose" aria-labelledby="explain-h">
+      <h2 id="explain-h">{p.explainer.title}</h2>
+      {p.explainer.paragraphs.map((t) => <p set:html={t} />)}
+    </section>
+  )}
+
+  <section class="container block" aria-labelledby="feat-h">
+    <h2 id="feat-h">What you get</h2>
+    <div class="grid">
+      {p.features.map((f) => <article class="card"><h3>{f.title}</h3><p set:html={f.body} /></article>)}
+    </div>
+    <p class="more">
+      Related: {p.related.map((r, i) => <>{i > 0 && ' · '}<a href={r.href}>{r.label}</a></>)}
+    </p>
+  </section>
+
+  <section class="container block" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <div class="sheet faq">
+      {p.faqs.map((f) => <details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+
+  <section class="container block close">
+    <h2>{p.closing}</h2>
+    <div class="actions">
+      <a class="ink-btn" href="/scanner" data-cta={`${p.ctaKey}_close`}>Convert your first statement</a>
+      <a class="line-btn" href="/#pricing">See pricing</a>
+    </div>
+  </section>
+
+  <SampleExport />
+</Base>
+
+<style>
+  .fx-hero { max-width: 1040px; padding-block: 40px 16px; }
+  .crumbs { font-size: 14px; margin-bottom: 20px; color: var(--color-text-muted); }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+  h1 { font-size: clamp(32px, 5.5vw, 54px); line-height: 1.05; margin: 0; max-width: 20ch; }
+  .lede { font-size: 19px; color: var(--color-text-muted); max-width: 62ch; margin: 18px 0 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { font-size: 14px; color: var(--color-text-muted); margin-top: 12px; }
+
+  .block { max-width: 1040px; padding-block: 36px; }
+  .block > h2, .file h2 { font-size: clamp(24px, 3.5vw, 32px); margin: 0 0 18px; }
+  .intro { color: var(--color-text-muted); max-width: 68ch; margin: -6px 0 18px; line-height: 1.6; }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .step { padding: 22px; }
+  .step-n { font-family: var(--font-heading, inherit); font-weight: 800; font-size: 28px; }
+  .step h3 { margin: 6px 0 8px; font-size: 19px; }
+  .step p { margin: 0; color: var(--color-text-muted); line-height: 1.6; }
+
+  .file { padding: 24px; }
+  .mini-wrap { overflow-x: auto; }
+  .mini { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .mini th, .mini td { padding: 8px 10px; border-bottom: 1px solid var(--color-border); text-align: left; white-space: nowrap; }
+  .mini th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .mini .num { text-align: right; }
+  .fine { font-size: 13px; color: var(--color-text-muted); margin: 10px 0 0; }
+
+  .spec { padding: 6px 22px; }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .spec-table th, .spec-table td { text-align: left; vertical-align: top; padding: 12px 0; border-bottom: 1px solid var(--color-border); line-height: 1.55; }
+  .spec-table tr:last-child th, .spec-table tr:last-child td { border-bottom: 0; }
+  .spec-table th { width: 30%; padding-right: 16px; font-weight: 600; }
+  .spec-table td { color: var(--color-text-muted); }
+
+  .prose p { max-width: 70ch; color: var(--color-text-muted); line-height: 1.7; font-size: 17px; margin: 0 0 14px; }
+
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--color-text-muted); line-height: 1.6; font-size: 15px; }
+  .more { margin-top: 20px; color: var(--color-text-muted); }
+
+  .faq { padding: 8px 22px; }
+  .faq details { border-bottom: 1px solid var(--color-border); padding: 14px 0; }
+  .faq details:last-child { border-bottom: none; }
+  .faq summary { cursor: pointer; }
+  .faq summary h3 { display: inline; font-size: 17px; font-weight: 600; margin: 0; }
+  .faq p { margin: 10px 0 0; color: var(--color-text-muted); line-height: 1.6; }
+
+  .close { text-align: center; padding-bottom: 64px; }
+  .close .actions { justify-content: center; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
