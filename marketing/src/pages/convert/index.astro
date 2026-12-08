@@ -1,11 +1,46 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { canonical } from '../../consts';
+import { canonical, FREE_ANON_PAGES, FREE_SIGNUP_PAGES, WEBSITE_ID, SITE_NAME } from '../../consts';
 
 const banks = (await getCollection('banks')).sort((a, b) => a.data.name.localeCompare(b.data.name));
 
+// Hub sections. Keys are bank slugs without the "-statement-to-excel" suffix; anything unlisted lands in "Regional banks and credit unions".
+const GROUPS = [
+  { id: 'national', title: 'Large national banks', blurb: 'Checking, savings and card statements from the biggest US banks. Their activity downloads usually stop at 90 days to a few years, so older months only exist as PDFs.', ids: ['chase-bank', 'bank-of-america', 'wells-fargo', 'citibank', 'us-bank', 'pnc-bank', 'truist-bank', 'td-bank', 'capital-one'] },
+  { id: 'cards', title: 'Credit card issuers', blurb: 'Card statements split activity into payments, purchases, fees and interest. They’re merged into one list and checked against the previous and new balance.', ids: ['amex', 'apple-card', 'discover', 'synchrony-amazon-card', 'barclays'], more: { href: '/credit-card-statement-converter', label: 'How credit card statements convert' } },
+  { id: 'online', title: 'Online banks, fintech and payment apps', blurb: 'Business banking apps and payment apps often issue statements in their own layouts, or none in spreadsheet form. The PDF is the record lenders and accountants ask for.', ids: ['ally-bank', 'sofi-bank', 'chime-bank', 'mercury', 'bluevine', 'novo', 'cash-app', 'venmo', 'paypal', 'charles-schwab'] },
+  { id: 'regional', title: 'Regional banks and credit unions', blurb: 'Smaller banks and credit unions rarely offer long downloads. Their statements convert the same way, with no per-bank template needed.', ids: [] as string[] },
+];
+const key = (b: { data: { slug: string } }) => b.data.slug.replace(/-statement-to-excel$/, '');
+const assigned = new Set(GROUPS.flatMap((g) => g.ids));
+const sections = GROUPS.map((g) => ({
+  ...g,
+  banks: g.id === 'regional' ? banks.filter((b) => !assigned.has(key(b))) : banks.filter((b) => g.ids.includes(key(b))),
+})).filter((g) => g.banks.length > 0);
+
+const faqs = [
+  { q: 'Which banks does Bank Statement Scanner support?', a: `Any bank or card issuer whose statement is a PDF, digital or scanned. The ${banks.length} guides here cover where to download each bank’s statement and what its layout looks like, but a bank without a guide converts the same way.` },
+  { q: 'Do I need a separate template for my bank?', a: 'No. The converter reads the statement’s layout itself rather than relying on a fixed template per bank, so community banks, credit unions and new fintech accounts work without setup.' },
+  { q: 'Why convert the PDF instead of downloading transactions from my bank?', a: 'Bank downloads usually cover a short window (often 90 days to two years), skip running balances and statement totals, and don’t line up with statement periods. PDF statements go back years and are the official record.' },
+  { q: 'What do I get after converting?', a: 'An Excel workbook or CSV with date, description, debit, credit, balance and category for every transaction, checked against the statement’s balances, or an import-ready QuickBooks Online or Xero CSV.' },
+  { q: 'Can I convert statements from several banks at once?', a: 'Yes. Bulk upload takes up to 50 PDFs from any mix of banks and returns one workbook with an “All statements” sheet and one sheet per statement.' },
+  { q: 'Is it free to try?', a: `Yes. Convert ${FREE_ANON_PAGES} pages without an account and ${FREE_SIGNUP_PAGES} more after signing up, no card needed.` },
+];
+
 const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Supported banks',
+    url: canonical('/convert'),
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
+  },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: canonical('/') },
+    { '@type': 'ListItem', position: 2, name: 'Supported banks', item: canonical('/convert') },
+  ] },
   {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -32,21 +67,47 @@ const jsonLd = [
       password-protected files. These guides cover where to download each bank's statement, what its layout
       looks like, and what to check after converting.
     </p>
-    <ul class="banks-grid" role="list">
-      {
-        banks.map((b) => (
-          <li>
-            <a href={`/convert/${b.data.slug}`}>
-              <span class="banks-name">{b.data.name}</span>
-              <span class="banks-types">{b.data.statementTypes.join(' · ')}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <h2 class="banks-h2">How converting a bank statement works</h2>
+    <p class="banks-p">
+      Download the monthly statement PDF from your bank’s website or app (each guide below shows where), upload it to the
+      <a href="/scanner">scanner</a>, and every transaction is extracted into date, description, money in, money out and
+      running balance, then given a category. The rows are checked against the balances printed on the statement, so a
+      missed or doubled line is pointed out before you download <a href="/bank-statement-to-excel">Excel</a>,
+      <a href="/bank-statement-to-csv">CSV</a>, or a <a href="/bank-statement-to-quickbooks">QuickBooks</a> or
+      <a href="/bank-statement-to-xero">Xero</a> import file. Paper statements work too, through
+      <a href="/scanned-bank-statement-ocr">OCR</a>.
+    </p>
+    <p class="banks-p">
+      Each guide covers that bank’s download limits (how far back its spreadsheet export goes, and why the PDF reaches
+      further), the steps to find statements online, what its statement layout looks like, and what to check after
+      converting.
+    </p>
+
+    {sections.map((g) => (
+      <section class="banks-group" aria-labelledby={`g-${g.id}`}>
+        <h2 class="banks-h2" id={`g-${g.id}`}>{g.title}</h2>
+        <p class="banks-p">{g.blurb}{g.more && <> <a href={g.more.href}>{g.more.label}</a>.</>}</p>
+        <ul class="banks-grid" role="list">
+          {g.banks.map((b) => (
+            <li>
+              <a href={`/convert/${b.data.slug}`}>
+                <span class="banks-name">{b.data.name}</span>
+                <span class="banks-types">{b.data.statementTypes.join(' · ')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
     <p class="banks-more">
       Bank not listed? It almost certainly still works. <a href="/scanner">Upload a statement free</a> and see.
     </p>
+
+    <h2 class="banks-h2">Questions about supported banks</h2>
+    <div class="banks-faq">
+      {faqs.map((f) => <details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>)}
+    </div>
   </section>
 </Base>
 
@@ -67,4 +128,10 @@ const jsonLd = [
   .banks-name { font-family: var(--font-heading); font-size: 20px; font-weight: 600; }
   .banks-types { font-size: 14px; color: var(--color-text-muted); }
   .banks-more { margin-top: 28px; font-size: 16px; }
+  .banks-h2 { font-size: 26px; margin: 44px 0 10px; }
+  .banks-p { font-size: 16px; line-height: 1.65; color: var(--color-text-muted); max-width: 720px; margin: 0 0 18px; }
+  .banks-faq details { border-bottom: 1px solid var(--color-border); padding: 14px 0; }
+  .banks-faq summary { cursor: pointer; }
+  .banks-faq summary h3 { display: inline; font-size: 17px; font-weight: 600; margin: 0; }
+  .banks-faq p { margin: 10px 0 0; color: var(--color-text-muted); line-height: 1.6; }
 </style>

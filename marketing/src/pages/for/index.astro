@@ -2,7 +2,15 @@
 /** Hub for persona landing pages so /for resolves and every persona page has an indexable parent. */
 import Base from '../../layouts/Base.astro';
 import { PERSONAS } from '../../personas';
-import { canonical } from '../../consts';
+import { canonical, FREE_ANON_PAGES, FREE_SIGNUP_PAGES } from '../../consts';
+
+const faqs = [
+  { q: 'Is it safe to upload client bank statements?', a: 'Statements travel over HTTPS, the PDF is deleted as soon as the scan finishes, and extracted rows are stored encrypted only if you save them. Incognito mode keeps nothing, which suits firms with strict client-data policies.' },
+  { q: 'Can I convert a whole year of client statements at once?', a: 'Yes. Bulk upload takes up to 50 statement PDFs and returns one workbook with an “All statements” sheet and one sheet per statement, so a year of checking and card statements is one download.' },
+  { q: 'How do I prove the conversion is complete?', a: 'Every statement is checked against its printed running balances and summary totals. The Excel download includes a Reconciliation sheet showing what the statement says next to what the rows add up to.' },
+  { q: 'Does it import into QuickBooks or Xero?', a: 'Yes, by CSV. The QuickBooks Online and Xero downloads are laid out the way each bank import expects. There is no direct sync, and no .QBO file for QuickBooks Desktop.' },
+  { q: 'How is it priced for firms?', a: `Per PDF page, with no per-seat fee. Try ${FREE_ANON_PAGES} pages without an account and ${FREE_SIGNUP_PAGES} more after signing up, then a monthly plan or a one-time page pack that never expires.` },
+];
 
 const jsonLd = [
   {
@@ -15,6 +23,7 @@ const jsonLd = [
       itemListElement: PERSONAS.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.seoTitle, url: canonical(`/for/${p.slug}`) })),
     },
   },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -73,6 +82,10 @@ const jsonLd = [
       PDFs and returns one combined workbook with a sheet per statement. Try 10 pages free without an account; signing
       up adds 25 free pages.
     </p>
+    <h2 class="fori-h2">Questions from firms and teams</h2>
+    <div class="fori-faq">
+      {faqs.map((f) => <details><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>)}
+    </div>
     <p class="fori-note">
       Looking for a specific bank? See <a href="/convert">supported banks</a>. Weighing other tools? See
       <a href="/compare">comparisons</a>.
@@ -86,6 +99,10 @@ const jsonLd = [
   .fori-lede { font-size: 18px; line-height: 1.65; color: var(--color-text-muted); max-width: 640px; margin: 0 0 32px; }
   .fori-note { margin-top: 36px; font-size: 15px; color: var(--color-text-muted); }
   .fori-h2 { font-size: 26px; margin: 48px 0 12px; }
+  .fori-faq details { border-bottom: 1px solid var(--color-border); padding: 14px 0; }
+  .fori-faq summary { cursor: pointer; }
+  .fori-faq summary h3 { display: inline; font-size: 17px; font-weight: 600; margin: 0; }
+  .fori-faq p { margin: 10px 0 0; color: var(--color-text-muted); line-height: 1.6; max-width: 720px; }
   .fori-p { font-size: 16px; line-height: 1.65; color: var(--color-text-muted); max-width: 720px; margin: 0 0 18px; }
   .fori-table-wrap { overflow-x: auto; margin: 0 0 22px; }
   .fori-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 640px; }
