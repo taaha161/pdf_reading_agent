@@ -4,7 +4,7 @@ title: "How to Convert Credit Card Statement to Excel (Step-by-Step)"
 seoTitle: "Convert Credit Card Statement to Excel | Complete Guide"
 excerpt: "Learn how to convert credit card statement to Excel cleanly and accurately. Eliminate manual data entry and turn complex PDF statements into clean spreadsheets."
 date: 2026-09-23
-updated: 2026-11-25
+updated: 2026-12-08
 category: "How-to"
 readTime: "12 min read"
 image: "/blog/images/convert-credit-card-statement-to-excel.jpg"
@@ -48,7 +48,7 @@ Converting your statement does not require advanced technical skills or custom c
 Log into your credit card provider's web portal and navigate to the statements or document center. Download the official PDF versions for the relevant billing cycles. Whenever possible, download the original digital PDF rather than scanning paper copies, as native PDFs contain clean digital text layers that produce higher accuracy.
 
 ### Step 2: Upload the Statement to Bank Statement Scanner
-Navigate to [Bank Statement Scanner](/) and upload your credit card statement PDF. You can upload single monthly files or queue dozens of documents at once if you are processing an entire tax year.
+Navigate to our [credit card statement converter](/credit-card-statement-converter) and upload your credit card statement PDF. You can upload single monthly files or queue dozens of documents at once if you are processing an entire tax year.
 
 ### Step 3: Automated Processing and Field Detection
 The extraction engine parses the document structure. It separates non-transactional metadata (such as previous balance calculations, APR rate schedules, and rewards summaries) from your actual line-item expenses.

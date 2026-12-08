@@ -1,0 +1,76 @@
+---
+import FormatPage from '../components/FormatPage.astro';
+import { FREE_SIGNUP_PAGES } from '../consts';
+---
+
+<FormatPage
+  path="/credit-card-statement-converter"
+  crumb="Credit card statement converter"
+  eyebrow="Credit card statement converter"
+  ctaKey="card"
+  seoTitle="Credit Card Statement to Excel and CSV Converter Online"
+  description="Convert credit card statement PDFs from Amex, Chase, Capital One, Discover and more into Excel or CSV, with each statement checked against its balances."
+  h1="Convert credit card statements to Excel and CSV"
+  highlight="credit card statements"
+  lede="Card statements split activity into payments, purchases, fees and interest, often across several pages. Upload the PDF and get every transaction in one list with a category, checked against the statement’s previous and new balance, ready for an expense report, a tax summary or your books."
+  steps={[
+    { title: 'Upload the card statement', body: 'The monthly PDF from your card issuer’s website, a scanned paper statement, or a password-protected file.' },
+    { title: 'Check it against the balances', body: 'The rows are added up and compared with the statement’s summary: previous balance, payments and credits, purchases, fees, interest and new balance.' },
+    { title: 'Download', body: 'Excel or CSV for review, or an import-ready QuickBooks Online or Xero CSV for the credit card account.' },
+  ]}
+  sample={{
+    title: 'One list instead of five sections',
+    caption: 'Example rows from a converted credit card statement (illustrative)',
+    header: ['Date', 'Description', 'Debit', 'Credit', 'Category'],
+    rows: [
+      ['05/03', 'PAYMENT THANK YOU', '', '1,250.00', 'Payment'],
+      ['05/04', 'DELTA AIR LINES ATLANTA', '412.60', '', 'Travel'],
+      ['05/09', 'AMAZON MKTPL*2K4H71', '63.18', '', 'Shopping'],
+      ['05/17', 'RETURN AMAZON MKTPL', '', '21.99', 'Refund'],
+      ['05/28', 'INTEREST CHARGE ON PURCHASES', '18.42', '', 'Interest'],
+    ],
+    numericCols: [2, 3],
+    note: 'Illustrative rows. Charges, fees and interest go in Debit; payments, refunds and credits go in Credit, so totals match the way the card statement reports them.',
+  }}
+  spec={{
+    title: 'How card statements are handled',
+    intro: 'Credit card statements work differently from bank statements, and the converter treats them that way.',
+    rows: [
+      { name: 'Sections merged', holds: 'Payments, purchases, cash advances, fees and interest are read from their own sections and merged into one list in date order.' },
+      { name: 'Direction', holds: 'Charges increase what you owe and go in Debit. Payments and refunds reduce it and go in Credit.' },
+      { name: 'The balance check', holds: 'On a card, payments lower the balance and purchases raise it, the reverse of a bank account. The check uses that rule against the previous and new balance.' },
+      { name: 'QuickBooks and Xero', holds: 'The accounting exports use one signed amount column, with charges negative and payments positive. Import them into the credit card account, not a bank account.' },
+      { name: 'Categories', holds: 'Each row gets a category such as Travel, Meals, Software or Interest, ready for an expense report or a tax summary.' },
+    ],
+  }}
+  explainer={{
+    title: 'Why convert the statement instead of downloading activity?',
+    paragraphs: [
+      'Most issuers offer an activity download, but it covers a date range you pick, not a closed billing cycle, and it often reaches back only a few months. Citi card accounts, by many reports, offer no CSV download at all, and Synchrony store cards are inconsistent. The statement PDF is the official record for each cycle and usually reaches back years.',
+      'Converting the statement gives you exactly the transactions that billed in that cycle, tied to the previous and new balance printed on it. That’s what an accountant, an expense policy or a lender expects. The <a href="/bank-statement-to-excel">Excel</a> download adds a Reconciliation sheet that shows the match.',
+    ],
+  }}
+  features={[
+    { title: 'Your issuer’s guide', body: 'Where to download the PDF and what its layout looks like: <a href="/convert/amex-statement-to-excel">Amex</a>, <a href="/convert/chase-bank-statement-to-excel">Chase</a>, <a href="/convert/capital-one-statement-to-excel">Capital One</a>, <a href="/convert/discover-statement-to-excel">Discover</a>, <a href="/convert/citibank-statement-to-excel">Citi</a>, <a href="/convert/apple-card-statement-to-excel">Apple Card</a>, <a href="/convert/barclays-statement-to-excel">Barclays</a> and <a href="/convert/synchrony-amazon-card-statement-to-excel">Synchrony</a>.' },
+    { title: 'Expense reports', body: 'Ask the statement for “every airline and hotel charge in May” and download just those rows with a total.' },
+    { title: 'Business cards for tax time', body: 'A year of card statements becomes one categorized workbook with <a href="/bulk-bank-statement-converter">bulk upload</a>, ready to group by category.' },
+    { title: 'Into QuickBooks or Xero', body: 'Import-ready CSVs for <a href="/bank-statement-to-quickbooks">QuickBooks Online</a> and <a href="/bank-statement-to-xero">Xero</a> with charges and payments signed correctly for a card account.' },
+    { title: 'Scanned statements', body: 'Older paper statements are read with <a href="/scanned-bank-statement-ocr">OCR</a> and checked the same way.' },
+    { title: 'No card login', body: 'We read the PDF you upload and never connect to your card account. The PDF is deleted as soon as the scan ends.' },
+  ]}
+  faqs={[
+    { q: 'How do I convert a credit card statement to Excel?', a: 'Download the statement PDF from your card issuer, upload it to the scanner, review the rows and the balance check, and choose Excel. Charges, fees and interest land in Debit and payments and refunds in Credit.' },
+    { q: 'Which credit card statements are supported?', a: 'Statements from any issuer, including American Express, Chase, Capital One, Discover, Citi, Apple Card, Barclays, Synchrony store cards and bank-issued cards. Digital and scanned PDFs both work.' },
+    { q: 'Can I convert a credit card statement to CSV?', a: 'Yes. Choose CSV for a plain file with debit and credit columns, or the QuickBooks Online or Xero download for an import-ready file with one signed amount column.' },
+    { q: 'How do I import a credit card statement into QuickBooks Online?', a: 'Download the QuickBooks export, then in QuickBooks choose Upload from file and pick the credit card account, not a bank account. Charges come in negative and payments positive.' },
+    { q: 'Are payments and refunds handled correctly?', a: 'Yes. They go in the Credit column and reduce the balance owed, and the balance check applies the credit card rule, so a payment counted as a purchase shows up as a mismatch.' },
+    { q: 'Is the credit card statement converter free?', a: `Try 10 pages free without an account and ${FREE_SIGNUP_PAGES} more when you sign up, no credit card required. After that you pay per page.` },
+  ]}
+  related={[
+    { href: '/blog/convert-credit-card-statement-to-excel', label: 'Guide: credit card statement to Excel' },
+    { href: '/bank-statement-to-quickbooks', label: 'QuickBooks export' },
+    { href: '/bank-statement-to-excel', label: 'Bank statement to Excel' },
+    { href: '/convert', label: 'All supported banks' },
+  ]}
+  closing="Get a year of card statements into one spreadsheet."
+/>
