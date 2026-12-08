@@ -61,7 +61,15 @@ const faqs = [
   },
   {
     q: 'Is my financial data secure?',
-    a: 'Yes. Uploads and downloads are encrypted over HTTPS, and payments are handled by Stripe, so we never see your card. You can also use incognito mode to process a statement without saving it to your account.',
+    a: 'Yes. Uploads and downloads are encrypted over HTTPS, saved data is encrypted at rest, and payments are handled by Stripe, so we never see your card. You can also use incognito mode to process a statement without saving it to your account.',
+  },
+  {
+    q: 'How long are my statements kept, and where?',
+    a: 'The PDF file is deleted as soon as the scan finishes. Extracted transactions are saved to your account, on encrypted US servers, until you delete them; in incognito mode or without an account nothing is saved. Datalab reads the PDF and Google’s paid Gemini API categorizes the rows, and neither trains on your data.',
+  },
+  {
+    q: 'Can I convert password-protected bank statements?',
+    a: 'Yes. Upload the locked PDF and enter its password when asked. The password is used only to open the file for that scan and is not saved.',
   },
 ];
 
@@ -136,7 +144,7 @@ const features = [
   { title: 'Ask your statement', body: 'Ask for “all transactions from John” or “every ATM withdrawal” and download just those rows as Excel or CSV.' },
   { title: 'AI-powered extraction', body: 'Instantly pull line-item data from any computer-generated or scanned PDF with high accuracy.' },
   { title: 'Smart categorization', body: 'Automatically group transactions by merchant, type, and description using custom rules and AI categorization.' },
-  { title: 'Secure & private', body: 'Encrypted over HTTPS. Use incognito mode to process statements without saving them.', link: { href: '/security', label: 'Read about security' } },
+  { title: 'Secure & private', body: 'Encrypted in transit and at rest, and your PDF is deleted as soon as the scan ends. Use incognito mode to save nothing at all.', link: { href: '/security', label: 'Read about security' } },
   { title: 'Export to any format', body: 'Download your structured, categorized data as CSV or Excel for review, workpapers, or a spreadsheet.' },
 ];
 ---
