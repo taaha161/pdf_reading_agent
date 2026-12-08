@@ -45,7 +45,7 @@ const US = {
   exports: 'CSV, Excel (XLSX), QuickBooks Online CSV, Xero CSV',
   scanned: 'Yes, with an accurate mode for poor scans',
   balance: 'Automatic on every statement: rows checked against its printed balances and summary, with the rows to look at when they don’t add up',
-  data: 'Incognito mode stores no transaction data; payments through Stripe',
+  data: 'PDF deleted as soon as the scan ends; saved rows encrypted at rest in the US; incognito mode saves nothing; no training on your data',
   setup: 'None. Upload a statement and review the rows',
 };
 
@@ -862,6 +862,131 @@ export const competitors: Competitor[] = [
       { label: 'BankStatementLab security', url: 'https://bankstatementlab.com/en/security' },
     ],
     checked: '2026-11-24',
+  },
+  {
+    slug: 'bankstatementconverter-alternative',
+    category: 'Statement converters',
+    card: 'A daily free allowance and plans from $30/month for 400 pages, vs 25 free pages and $10 for 150.',
+    seoTitle: 'BankStatementConverter.com Alternative: Price and Features',
+    description: 'Bank Statement Scanner vs BankStatementConverter.com on price, free use, exports, scanned PDFs and balance checks. 25 pages free, then $10 a month.',
+    crumb: 'BankStatementConverter.com alternative',
+    eyebrow: 'BankStatementConverter.com alternative',
+    h1: 'Bank Statement Scanner vs BankStatementConverter.com',
+    intro: [
+      'BankStatementConverter.com, run by Bank Statement Converter Ltd, converts PDF bank statements from banks worldwide into Excel. It gives you 1 free page a day without an account and 5 a day with one, and its paid plans start at $30 a month for 400 pages.',
+      'Bank Statement Scanner gives you 25 pages free, then $10 a month for 150 pages, with every statement checked against its printed balances and exports for Excel, CSV, QuickBooks and Xero. Here’s how they compare, including where BankStatementConverter.com is the better pick.',
+    ],
+    themName: 'BankStatementConverter.com',
+    rows: [
+      { label: 'Starting price', us: US.price, them: 'Starter $30/month (400 pages); Professional $60 (1,000); Business $99 (4,000); annual plans offered; Enterprise on request' },
+      { label: 'How you pay', us: US.perStatement, them: 'Monthly page allowance by plan' },
+      { label: 'Free use', us: US.free, them: '1 page every 24 hours without an account; 5 pages every 24 hours with a free account' },
+      { label: 'Export formats', us: US.exports, them: 'Excel (XLS) named on its homepage' },
+      { label: 'Scanned PDFs', us: US.scanned, them: 'Not stated on the pages we checked' },
+      { label: 'Balance check', us: US.balance, them: 'Not stated; it asks you to email files that don’t convert as expected' },
+      { label: 'API', us: 'None', them: 'API docs linked from its site' },
+      { label: 'Data', us: US.data, them: 'Uploaded documents kept on its servers for 24 hours, then deleted' },
+    ],
+    tableNote: 'Prices are from its subscribe page in USD (monthly plan view). They may have changed.',
+    sections: [
+      {
+        heading: 'Where BankStatementConverter.com is stronger',
+        bullets: [
+          'A free allowance that renews every day, useful if you convert a page or two now and then.',
+          'Lower cost per page at high volume: 4,000 pages for $99 a month on its Business plan.',
+          'An API, and bespoke processing for other document types.',
+        ],
+      },
+      {
+        heading: 'Where Bank Statement Scanner is stronger',
+        bullets: [
+          '35 free pages to start (10 without an account, 25 with one), enough to convert a few full statements in one sitting.',
+          'A $10 plan for 150 pages, a third of its entry price, plus page packs that never expire.',
+          'Every statement checked against its opening, running and closing balances, with the rows to look at when they don’t add up.',
+          'CSV and import-ready QuickBooks Online and Xero files, as well as Excel.',
+          'The PDF is deleted when the scan ends, not kept for 24 hours.',
+        ],
+      },
+    ],
+    fit: {
+      us: ['You convert up to a few hundred pages a month', 'You want proof every statement adds up', 'You import into QuickBooks Online or Xero', 'You want the PDF gone as soon as it’s read'],
+      them: ['You convert thousands of pages a month', 'You need an API', 'You only ever convert a page or two a day for free'],
+    },
+    faqs: [
+      { q: 'How much does BankStatementConverter.com cost?', a: 'Its subscribe page lists Starter at $30 a month for 400 pages, Professional at $60 for 1,000 and Business at $99 for 4,000, with annual plans and an Enterprise option.' },
+      { q: 'Is BankStatementConverter.com free?', a: 'It allows 1 page every 24 hours without an account and 5 pages every 24 hours with a free account.' },
+      { q: 'How long does BankStatementConverter.com keep uploaded files?', a: 'Its privacy policy says uploaded documents stay on its servers for 24 hours and are then deleted. Bank Statement Scanner deletes the PDF as soon as the scan finishes.' },
+      TRIAL_FAQ,
+      QB_FAQ,
+    ],
+    sources: [
+      { label: 'BankStatementConverter.com homepage', url: 'https://bankstatementconverter.com/' },
+      { label: 'BankStatementConverter.com plans', url: 'https://bankstatementconverter.com/subscribe' },
+      { label: 'BankStatementConverter.com privacy policy', url: 'https://bankstatementconverter.com/privacy' },
+    ],
+    checked: '2026-12-08',
+  },
+  {
+    slug: 'financefileconverter-alternative',
+    category: 'Statement converters',
+    card: 'Many file formats (QBO, OFX, QIF, IIF) from $21/month for 500 pages, vs 25 free pages and $10 for 150.',
+    seoTitle: 'FinanceFileConverter Alternative: Compare Price and Features',
+    description: 'Bank Statement Scanner vs FinanceFileConverter on price, free use, export formats, scanned PDFs and balance checks. 25 pages free, then $10 a month.',
+    crumb: 'FinanceFileConverter alternative',
+    eyebrow: 'FinanceFileConverter alternative',
+    h1: 'Bank Statement Scanner vs FinanceFileConverter',
+    intro: [
+      'FinanceFileConverter, from FinanceFileConverter Inc, converts PDF bank statements to CSV, Excel, QBO, OFX and Tally XML, and converts between finance file formats such as QFX, QIF and IIF. Plans start at $21 a month for 500 pages.',
+      'Bank Statement Scanner gives you 25 pages free, then $10 a month for 150 pages, and checks every statement against its printed balances before you export. Here’s how they compare, including where FinanceFileConverter is the better pick.',
+    ],
+    themName: 'FinanceFileConverter',
+    rows: [
+      { label: 'Starting price', us: US.price, them: 'Hobbyist $21/month (500 pages); Professional $41 (1,500); Business $74 (5,000); 20% off yearly plans' },
+      { label: 'How you pay', us: US.perStatement, them: 'Monthly page allowance by plan' },
+      { label: 'Free use', us: US.free, them: 'No free plan or trial stated on its pricing page' },
+      { label: 'Export formats', us: US.exports, them: 'CSV, Excel (XLSX), QBO, OFX, Tally XML; separate converters for QFX, QIF and IIF' },
+      { label: 'Scanned PDFs', us: US.scanned, them: '“Scanned PDF statements usually work”; results vary with quality and layout' },
+      { label: 'Balance check', us: US.balance, them: 'Not automatic; it advises checking dates, amounts and balances against the PDF yourself' },
+      { label: 'Bulk upload', us: 'Up to 50 PDFs into one workbook', them: 'Up to 10 PDFs per selection, merged or kept separate' },
+      { label: 'Data', us: US.data, them: 'Uploads encrypted (AES-256) and deleted after conversion; no data used for training; NDA available' },
+    ],
+    tableNote: 'Prices are the monthly-labelled figures on its pricing page in USD. They may have changed.',
+    sections: [
+      {
+        heading: 'Where FinanceFileConverter is stronger',
+        bullets: [
+          'QBO, OFX, QIF and IIF files, for QuickBooks Desktop, Quicken and other tools that don’t take CSV.',
+          'Lower cost per page at volume: 500 pages for $21, up to 5,000 for $74.',
+          'Phone support listed on every plan, and a data-handling NDA on request.',
+        ],
+      },
+      {
+        heading: 'Where Bank Statement Scanner is stronger',
+        bullets: [
+          '35 free pages to try (10 without an account, 25 with one), with no card.',
+          'A $10 plan for lighter months, plus page packs that never expire instead of a monthly allowance that resets.',
+          'Every statement checked automatically against its opening, running and closing balances, with the rows to look at when they don’t add up, plus a Reconciliation sheet in Excel.',
+          'Bulk upload of up to 50 statements into one workbook, and an AI chat to pull out specific transactions.',
+        ],
+      },
+    ],
+    fit: {
+      us: ['You want to try it free first', 'You want each statement proven against its balances', 'Your volume is under a few hundred pages most months', 'You work in Excel, CSV, QuickBooks Online or Xero'],
+      them: ['You need QBO, OFX, QIF or IIF files', 'You convert 500+ pages every month', 'You want phone support or an NDA'],
+    },
+    faqs: [
+      { q: 'How much does FinanceFileConverter cost?', a: 'Its pricing page lists Hobbyist at $21 a month for 500 pages, Professional at $41 for 1,500 and Business at $74 for 5,000, with 20% off yearly plans.' },
+      { q: 'Does FinanceFileConverter make QBO files?', a: 'Yes. It lists PDF bank statement to QBO and OFX among its converters. Bank Statement Scanner exports CSV files for QuickBooks Online and Xero, and doesn’t create .QBO files.' },
+      { q: 'Does FinanceFileConverter check the totals?', a: 'Its converter page asks you to compare dates, amounts and balances with the original PDF yourself. Bank Statement Scanner checks every statement against its printed balances automatically.' },
+      TRIAL_FAQ,
+      QB_FAQ,
+    ],
+    sources: [
+      { label: 'FinanceFileConverter pricing', url: 'https://financefileconverter.com/pricing' },
+      { label: 'FinanceFileConverter bank statement to Excel', url: 'https://financefileconverter.com/bank-statement-to-excel-converter' },
+      { label: 'FinanceFileConverter homepage', url: 'https://financefileconverter.com/' },
+    ],
+    checked: '2026-12-08',
   },
 ];
 
