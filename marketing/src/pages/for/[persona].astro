@@ -12,7 +12,7 @@ import AskStatement from '../../components/AskStatement.astro';
 import SampleExport from '../../components/SampleExport.astro';
 import StickyCta from '../../components/StickyCta.astro';
 import BankLogoMarquee from '../../components/BankLogoMarquee.astro';
-import { SITE_NAME, FREE_LABEL, canonical } from '../../consts';
+import { SITE_NAME, FREE_LABEL, canonical, WEBSITE_ID } from '../../consts';
 import { PERSONAS, type Persona } from '../../personas';
 
 export function getStaticPaths() {
@@ -36,7 +36,16 @@ const jsonLd = [
     name: p.seoTitle,
     description: p.description,
     url: canonical(path),
-    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: canonical('/') },
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: canonical('/') },
+      { '@type': 'ListItem', position: 2, name: "Who it's for", item: canonical('/for') },
+      { '@type': 'ListItem', position: 3, name: p.name, item: canonical(path) },
+    ],
   },
   {
     '@context': 'https://schema.org',

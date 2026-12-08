@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import {
-  SITE_URL, SITE_NAME, SITE_DESCRIPTION, SUPPORT_EMAIL, LEGAL_ENTITY, SAME_AS, canonical,
+  SITE_URL, SITE_NAME, SITE_DESCRIPTION, SUPPORT_EMAIL, LEGAL_ENTITY, SAME_AS, canonical, ORG_ID,
   FREE_ANON_PAGES, FREE_LABEL,
 } from '../consts';
 
@@ -42,6 +42,7 @@ const jsonLd = [
     url: canonical('/about'),
     mainEntity: {
       '@type': 'Organization',
+      '@id': ORG_ID,
       name: SITE_NAME,
       legalName: LEGAL_ENTITY,
       url: `${SITE_URL}/`,

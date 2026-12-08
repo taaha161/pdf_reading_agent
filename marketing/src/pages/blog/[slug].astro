@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { SITE_URL, SITE_NAME, OG_IMAGE, AUTHOR, canonical } from '../../consts';
+import { SITE_URL, SITE_NAME, OG_IMAGE, AUTHOR, canonical, ORG_ID } from '../../consts';
 import { postFaqs } from '../../lib/postFaqs';
 import { relatedPosts } from '../../lib/relatedPosts';
 import HeroDropzone from '../../components/HeroDropzone.astro';
@@ -46,6 +46,7 @@ const jsonLd = [
     },
     publisher: {
       '@type': 'Organization',
+      '@id': ORG_ID,
       name: SITE_NAME,
       url: SITE_URL,
       logo: { '@type': 'ImageObject', url: OG_IMAGE },

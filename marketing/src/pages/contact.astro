@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SUPPORT_EMAIL, SITE_NAME, canonical } from '../consts';
+import { SUPPORT_EMAIL, SITE_NAME, canonical, ORG_ID } from '../consts';
 
 const subjectOptions = [
   'General question',
@@ -17,6 +17,7 @@ const jsonLd = [
     url: canonical('/contact'),
     mainEntity: {
       '@type': 'Organization',
+      '@id': ORG_ID,
       name: SITE_NAME,
       url: canonical('/'),
       contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SUPPORT_EMAIL, availableLanguage: 'English' },

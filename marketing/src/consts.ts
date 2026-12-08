@@ -8,6 +8,11 @@ export const OG_IMAGE = `${SITE_URL}/og-image.png?v=2`; // bump v to refresh soc
 export const SUPPORT_EMAIL = 'team@bankstatementscanner.com';
 export const LEGAL_ENTITY = 'CARC Labs LLC';
 
+/** Stable JSON-LD @ids so every page's entities resolve to one Organization, WebSite and app. */
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const APP_ID = `${SITE_URL}/#app`;
+
 /** Absolute canonical URL for a path (no trailing slash except root). */
 export function canonical(path: string): string {
   if (!path || path === '/') return `${SITE_URL}/`;

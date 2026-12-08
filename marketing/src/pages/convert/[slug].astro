@@ -7,7 +7,7 @@ import AskStatement from '../../components/AskStatement.astro';
 import SampleExport from '../../components/SampleExport.astro';
 import StickyCta from '../../components/StickyCta.astro';
 import HeroDropzone from '../../components/HeroDropzone.astro';
-import { SITE_NAME, FREE_LABEL, canonical } from '../../consts';
+import { SITE_NAME, FREE_LABEL, canonical, WEBSITE_ID } from '../../consts';
 
 export async function getStaticPaths() {
   const banks = await getCollection('banks');
@@ -59,7 +59,7 @@ const jsonLd = [
     description: b.description,
     url,
     dateModified: reviewedIso,
-    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: canonical('/') },
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
   },
   {
     '@context': 'https://schema.org',
