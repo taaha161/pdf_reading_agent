@@ -1,0 +1,79 @@
+---
+import FormatPage from '../components/FormatPage.astro';
+import { FREE_SIGNUP_PAGES } from '../consts';
+---
+
+<FormatPage
+  path="/bank-statement-to-excel"
+  crumb="Bank statement to Excel"
+  eyebrow="Bank statement to Excel converter"
+  ctaKey="excel"
+  seoTitle="Bank Statement to Excel Converter: PDF to XLSX in Seconds"
+  description={`Turn PDF bank statements into clean Excel files with categorized rows and a balance check. Digital and scanned PDFs, bulk upload, and ${FREE_SIGNUP_PAGES} pages free to try.`}
+  h1="Convert bank statement PDFs to Excel"
+  highlight="Excel"
+  lede="Upload a bank or credit card statement PDF and download an .xlsx workbook that is ready to work in: real numbers you can sum, filters on every column, a category on every row, and a Reconciliation sheet that shows whether the rows add up to the statement’s own totals."
+  steps={[
+    { title: 'Upload the PDF', body: 'A statement from online banking, a scanned paper statement, or a password-protected PDF. Up to 50 at once with bulk upload.' },
+    { title: 'Review the check', body: 'Each statement is checked against its running balances and summary box. You see “Reconciles with the statement”, or how far off it is and which rows to look at.' },
+    { title: 'Download Excel', body: 'Pick Excel in the download menu. The workbook opens in Excel, Google Sheets and Numbers, with or without the category column.' },
+  ]}
+  sample={{
+    title: 'What the Excel file looks like',
+    caption: 'First rows of the Transactions sheet in the sample workbook (fictional Northwind Demo Bank statement)',
+    header: ['Date', 'Description', 'Debit', 'Credit', 'Category'],
+    rows: [
+      ['03/01', 'ADOBE *CREATIVE CLOUD', '54.99', '', 'Software'],
+      ['03/02', 'ACH DEPOSIT ACME CO INVOICE 1042', '', '4,200.00', 'Income'],
+      ['03/03', 'GOOGLE *WORKSPACE', '28.80', '', 'Software'],
+      ['03/04', 'DELTA AIR LINES 0062347718', '386.40', '', 'Travel'],
+      ['03/07', 'GUSTO PAYROLL PPD 7781', '2,915.00', '', 'Payroll'],
+    ],
+    numericCols: [2, 3],
+    note: 'The first rows of our sample workbook. Amounts are stored as numbers formatted #,##0.00, so SUM, pivot tables and charts work without cleanup.',
+  }}
+  spec={{
+    title: 'Inside the workbook',
+    intro: 'One statement gives you one .xlsx file with these sheets and columns.',
+    rows: [
+      { name: 'Transactions sheet', holds: 'One row per transaction: Date, Description, Debit, Credit, then Balance when the statement prints running balances, and Category. Opening and closing balance rows bracket the transactions, like the statement.' },
+      { name: 'Header and filters', holds: 'A bold header row that stays frozen as you scroll, with filters on every column and widths sized to the content.' },
+      { name: 'Money columns', holds: 'Debit and Credit hold positive numbers (not text) with two decimals. Each row fills one of them. Balance is a number too.' },
+      { name: 'Reconciliation sheet', holds: 'Each check side by side: Check, Statement says, We extracted, Difference, Result. It covers running balances, opening balance, total money in, total money out and closing balance, with the overall result at the top.' },
+      { name: 'Category totals', holds: 'Download the category summary from the same menu for one row per category with its total. Rows pulled out with the chat come with a totals table under them.' },
+      { name: 'Bulk workbook', holds: 'With bulk upload: an “All statements” sheet with every row and the file it came from, then one sheet per statement.' },
+    ],
+  }}
+  explainer={{
+    title: 'Why not copy and paste from the PDF?',
+    paragraphs: [
+      'Pasting a PDF statement into Excel usually lands each line in a single cell, splits descriptions across rows, and turns amounts into text with stray spaces or currency signs. Fixing that by hand takes longer than typing the statement, and it is easy to drop a row without noticing.',
+      'Excel’s own <em>Get Data → From PDF</em> (Power Query) works on some clean digital statements, but it cannot read scans, struggles with tables that run across pages, and gives you no check that every transaction made it.',
+      'A converter reads the statement as a statement: it knows which column is the date, which is money in and which is money out, and it proves the result by comparing the rows with the balances the bank printed. Need a file for software rather than a person? Use the <a href="/bank-statement-to-csv">CSV export</a>, or the <a href="/bank-statement-to-quickbooks">QuickBooks</a> and <a href="/bank-statement-to-xero">Xero</a> imports.',
+    ],
+  }}
+  features={[
+    { title: 'Checked against the statement', body: 'The Reconciliation sheet shows the statement’s own totals next to what the rows add up to, so you can hand the workbook to a client or reviewer with the proof inside it.' },
+    { title: 'Categorized rows', body: 'Every transaction gets a category such as Income, Payroll, Software or Travel, ready for a pivot table or a Schedule C summary.' },
+    { title: 'Scanned statements too', body: 'Paper statements scanned to PDF are read with OCR and checked the same way. See <a href="/blog/convert-scanned-bank-statement-ocr">how scanned statement OCR works</a>.' },
+    { title: 'A year in one workbook', body: '<a href="/bulk-bank-statement-converter">Bulk upload</a> turns up to 50 statements into one workbook with an “All statements” sheet and a sheet per statement.' },
+    { title: 'Credit card statements', body: 'Amex, Chase, Capital One, Discover and other card statements convert the same way, with charges as debits and payments as credits.' },
+    { title: 'Ask for specific rows', body: 'Ask “show every Amazon purchase over $100” and download just those rows as Excel, with totals underneath.' },
+  ]}
+  faqs={[
+    { q: 'How do I convert a bank statement PDF to Excel?', a: 'Upload the PDF to the scanner, check the extracted rows and the balance check, then choose Excel in the download menu. You get an .xlsx workbook with a Transactions sheet and a Reconciliation sheet.' },
+    { q: 'Can I convert a scanned bank statement to Excel?', a: 'Yes. Scanned PDFs are read with OCR and then checked against the balances printed on the statement, just like digital PDFs. Straight, clear scans give the best results.' },
+    { q: 'Will the amounts be numbers or text in Excel?', a: 'Numbers. Debit, Credit and Balance cells are numeric with a #,##0.00 format, so SUM, filters, pivot tables and charts work straight away.' },
+    { q: 'Can I put 12 months of statements in one Excel file?', a: 'Yes. With a free account, bulk upload takes up to 50 statement PDFs and returns one workbook: every transaction on an “All statements” sheet with its source file, plus one sheet per statement.' },
+    { q: 'Does it work with Google Sheets?', a: 'Yes. Upload the .xlsx to Google Drive and open it with Google Sheets, or import the CSV export instead. The columns and numbers carry over.' },
+    { q: 'How do I know no transactions were missed?', a: 'Open the Reconciliation sheet. It compares the statement’s opening balance, total money in, total money out, closing balance and running balances with what the rows add up to, and shows any difference.' },
+    { q: 'Is the bank statement to Excel converter free?', a: `Convert 10 pages free without an account and ${FREE_SIGNUP_PAGES} more when you sign up, no card needed. After that it’s per page, monthly or as a one-time pack that never expires.` },
+  ]}
+  related={[
+    { href: '/blog/convert-bank-statement-pdf-to-excel', label: 'Guide: bank statement PDF to Excel' },
+    { href: '/bank-statement-to-csv', label: 'Bank statement to CSV' },
+    { href: '/blog/reconcile-bank-statement-in-excel', label: 'Reconcile a statement in Excel' },
+    { href: '/bulk-bank-statement-converter', label: 'Bulk upload' },
+  ]}
+  closing="Never type a bank statement into Excel again."
+/>
