@@ -53,6 +53,7 @@ export default function DownloadMenu({ transactions, onError, kind = "transactio
     try {
       await exportTransactions(transactions, { format, includeCategories, kind, reconciliation, currency });
       if (format === "quickbooks" || format === "xero") trackEvent("accounting_export", { format });
+      trackEvent("export_download", { format, kind, categories: includeCategories !== false });
       setOpen(false);
     } catch (e) {
       onError?.(e.message);

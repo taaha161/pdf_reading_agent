@@ -412,6 +412,7 @@ export default function ScannerPage() {
     if (!viaPassword) {
       showLoader();
       pushDataLayer({ event: "scan_started", logged_in: isLoggedIn, mode: conversionMode });
+      trackEvent("file_upload", { logged_in: isLoggedIn, mode: conversionMode });
     }
     try {
       const data = await runScan(
@@ -588,6 +589,7 @@ export default function ScannerPage() {
     setDataStatus(null);
     setTrialCsvContent(transactionsToCsvBrowser(rows));
     pushDataLayer({ event: "sample_view", where: "scanner" });
+    trackEvent("sample_open", { where: "scanner" });
   };
 
   const hasResults = !!jobId;

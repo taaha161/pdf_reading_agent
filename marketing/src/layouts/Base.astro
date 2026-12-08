@@ -98,6 +98,13 @@ const fullTitle =
           localStorage.setItem("bss_attribution", JSON.stringify(touch));
         } catch (e) {}
       })();
+      // First page of the visit, attached to GA4 funnel events as landing_page
+      // (read by frontend/src/lib/analytics.js and SampleExport.astro).
+      (function () {
+        try {
+          if (!sessionStorage.getItem("bss_landing")) sessionStorage.setItem("bss_landing", window.location.pathname.slice(0, 200));
+        } catch (e) {}
+      })();
       // Affiliate link (?ref=<code>): same key/format as frontend/src/lib/referral.js.
       (function () {
         try {

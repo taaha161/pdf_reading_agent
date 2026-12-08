@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { exportTransactions, sendChatMessage } from "../api/client";
 import { FREE_SIGNUP_PAGES } from "../lib/pricing";
+import { trackEvent } from "../lib/analytics";
 import { ReplyTable, ReplyText } from "./ChatReply";
 import "./ChatPanel.css";
 
@@ -108,6 +109,7 @@ export default function ChatPanel({ jobId, disabled, requireLogin, onRequireLogi
       const { reply, transactions } = await sendChatMessage(jobId, text, history);
       setMessages((m) => [...m, { role: "assistant", content: reply, transactions }]);
       onAnswerRows?.(transactions || [], text);
+      trackEvent("ai_query", { rows: (transactions || []).length }); // never the question text
     } catch (e) {
       setError(e.message || "Failed to get reply");
     } finally {
