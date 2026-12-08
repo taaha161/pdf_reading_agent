@@ -16,7 +16,7 @@ import { claimOfferForUser } from "../lib/offer";
 import { getAttribution } from "../lib/attribution";
 import { setPendingReferral } from "../lib/referral";
 import { PASSWORD_MIN_LENGTH, passwordOk } from "../lib/password";
-import { FREE_ANON_PAGES, FREE_SIGNUP_DAYS, FREE_SIGNUP_PAGES, PLAN_PAGES, PLAN_PRICE } from "../lib/pricing";
+import { FREE_ANON_PAGES, FREE_SIGNUP_PAGES, PLAN_PAGES, PLAN_PRICE } from "../lib/pricing";
 import { GUEST_TRIAL_USED_NOTICE, guestPagesExceededNotice } from "../lib/pageLimit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,7 +41,7 @@ function SignupAside({ trialExhausted, pagesExceeded }) {
         lead={
           `Without an account you can scan ${FREE_ANON_PAGES} pages free` +
           (remaining > 0 ? ` (${remaining} left)` : "") +
-          `. Create a free account and your next ${FREE_SIGNUP_PAGES} pages are on us for ${FREE_SIGNUP_DAYS} days. No credit card.`
+          `. Create a free account and your next ${FREE_SIGNUP_PAGES} pages are on us. No credit card.`
         }
       >
         <ol className="su-meter" aria-label="Your free pages">
@@ -57,7 +57,7 @@ function SignupAside({ trialExhausted, pagesExceeded }) {
       <ValuePanel
         eyebrow={`You've used your ${FREE_ANON_PAGES} guest pages`}
         title={`Keep going with ${FREE_SIGNUP_PAGES} more pages, free`}
-        lead={`Create a free account and your next ${FREE_SIGNUP_PAGES} pages are on us for ${FREE_SIGNUP_DAYS} days. No credit card.`}
+        lead={`Create a free account and your next ${FREE_SIGNUP_PAGES} pages are on us. No credit card.`}
       >
         <ol className="su-meter" aria-label="Your free pages">
           <li><strong>{FREE_ANON_PAGES} pages</strong><span>Guest limit, used</span></li>
@@ -346,7 +346,7 @@ export default function AuthPage({ mode: initialMode = "login" }) {
           <>
             <h2 className="su-title">Create your free account</h2>
             <p className="su-sub">
-              <strong>{FREE_SIGNUP_PAGES} pages free</strong> for {FREE_SIGNUP_DAYS} days. No credit card needed.
+              <strong>{FREE_SIGNUP_PAGES} pages free</strong>. No credit card needed.
             </p>
             {limitNotice && (
               <p className="su-alert su-alert--info su-alert--limit" role="status">{limitNotice}</p>

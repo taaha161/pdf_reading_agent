@@ -264,7 +264,7 @@ function PagesCard({ usage, isLoggedIn, onGetMore }) {
       ) : (
         <ul className="pages-buckets">
           {free > 0 && (
-            <PagesBucket name="Free month" left={free} limit={FREE_SIGNUP_PAGES} hint={expiry ? `Ends ${expiry}` : null} />
+            <PagesBucket name="Free pages" left={free} limit={Math.max(free, FREE_SIGNUP_PAGES)} hint={expiry ? `Ends ${expiry}` : null} />
           )}
           {subscribed && <PagesBucket name="Monthly plan" left={plan} limit={PLAN_PAGES} hint="Refills each month" />}
           {pack > 0 && <PagesBucket name="Page packs" left={pack} hint="Never expire" />}

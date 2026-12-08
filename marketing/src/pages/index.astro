@@ -12,7 +12,7 @@ import StickyCta from '../components/StickyCta.astro';
 import { comparePages } from '../comparePages';
 import {
   SITE_URL, SITE_NAME, SITE_TAGLINE, SUPPORT_EMAIL, LEGAL_ENTITY, SAME_AS, canonical,
-  FREE_ANON_PAGES, FREE_SIGNUP_PAGES, FREE_SIGNUP_DAYS, FREE_LABEL, PLAN_PRICE, PLAN_PAGES, PAGE_PACKS, BULK_PACK, ACCURATE_MULTIPLIER, PRICING_SUMMARY,
+  FREE_ANON_PAGES, FREE_SIGNUP_PAGES, FREE_LABEL, PLAN_PRICE, PLAN_PAGES, PAGE_PACKS, BULK_PACK, ACCURATE_MULTIPLIER, PRICING_SUMMARY,
 } from '../consts';
 
 // Use-case cards pull from the real blog posts.
@@ -235,15 +235,15 @@ const features = [
       <div class="sheet fees">
         <header class="fees-head">
           <h2 id="pricing-h">Simple pricing, by the page</h2>
-          <p>Try {FREE_ANON_PAGES} pages free without an account. Your first month includes {FREE_SIGNUP_PAGES} pages free. Then ${PLAN_PRICE} a month, no annual contract. Cancel anytime.</p>
+          <p>Try {FREE_ANON_PAGES} pages free without an account. Sign up for {FREE_SIGNUP_PAGES} more. Then ${PLAN_PRICE} a month, no annual contract. Cancel anytime.</p>
         </header>
         <div class="fees-grid">
           <article class="fee">
             <h3 class="fee-label">Free</h3>
-            <p class="fee-value">$0<span>/first month</span></p>
-            <p class="fee-tagline">{FREE_SIGNUP_PAGES} pages free for your first {FREE_SIGNUP_DAYS} days. No credit card.</p>
+            <p class="fee-value">$0<span>/to start</span></p>
+            <p class="fee-tagline">{FREE_SIGNUP_PAGES} pages free with an account. No credit card, no expiry.</p>
             <ul class="fee-list tick-list" role="list">
-              <li>{FREE_SIGNUP_PAGES} statement pages in your first month</li>
+              <li>{FREE_SIGNUP_PAGES} statement pages free, about 4 statements</li>
               <li>{FREE_ANON_PAGES} pages free even without an account</li>
               <li>CSV &amp; Excel export, AI categorization</li>
               <li>Ask your statements questions</li>

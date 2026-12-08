@@ -172,7 +172,7 @@ export default function ChatPanel({ jobId, disabled, requireLogin, onRequireLogi
       {requireLogin && gated && (
         <div className="chat-gate" role="status">
           <p>
-            Asking questions needs a free account, with {FREE_SIGNUP_PAGES} pages free your first month.
+            Asking questions needs a free account, with {FREE_SIGNUP_PAGES} pages free.
             After you sign up, we&rsquo;ll reopen this statement so you can ask.
           </p>
           <button type="button" className="chat-gate-btn" onClick={() => onRequireLogin?.()}>

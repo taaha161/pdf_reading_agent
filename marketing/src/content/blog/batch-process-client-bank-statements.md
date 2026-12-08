@@ -137,7 +137,7 @@ Accounting software requires uniform date schemes. A file with mixed formats (e.
 When evaluating software costs for bulk processing, pricing per page is standard. Bank Statement Scanner offers transparent, per-page pricing:
 
 * **Free tier:** 10 pages free without creating an account.
-* **Trial tier:** 100 pages free for the first month after signing up (no credit card required).
+* **Trial tier:** 25 pages free after signing up (no credit card required).
 * **Monthly subscription:** $10/month for 150 pages.
 * **Page packs for subscribers:** Add 10 pages for $2, 30 pages for $5, or 100 pages for $10.
 * **Non-subscriber option:** A standalone 450-page pack for $49.99.

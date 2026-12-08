@@ -41,7 +41,7 @@ export interface Competitor {
 const US = {
   price: '$10/month for 150 pages; subscriber page packs from $2',
   perStatement: 'Per page: 150 pages on the $10 plan, then subscriber packs of 10 for $2, 30 for $5, or 100 for $10, or 450 pages for $49.99 without a plan; pack pages never expire (accurate mode uses 2 pages per page)',
-  free: '100 pages free your first month, plus 10 without an account; no card',
+  free: '25 pages free, plus 10 without an account; no card',
   exports: 'CSV, Excel (XLSX), QuickBooks Online CSV, Xero CSV',
   scanned: 'Yes, with an accurate mode for poor scans',
   balance: 'Automatic on every statement: rows checked against its printed balances and summary, with the rows to look at when they don’t add up',
@@ -55,7 +55,7 @@ const QB_FAQ = {
 };
 const TRIAL_FAQ = {
   q: 'Can I try Bank Statement Scanner before paying?',
-  a: 'Yes. Try 10 pages without an account, then sign up and get 100 pages free for your first month. You don’t need a credit card.',
+  a: 'Yes. Try 10 pages without an account, then sign up and get 25 pages free. You don’t need a credit card.',
 };
 
 const CHECKED = '2026-11-08';
@@ -65,15 +65,15 @@ export const competitors: Competitor[] = [
   {
     slug: 'bankconvert-alternative',
     category: 'Statement converters',
-    card: 'No free plan and a $49 monthly entry price, vs a free first month and $10 for 150 pages.',
+    card: 'No free plan and a $49 monthly entry price, vs 25 free pages and $10 for 150 pages.',
     seoTitle: 'BankConvert Alternative: Compare Price and Features',
-    description: 'Comparing Bank Statement Scanner and BankConvert on pricing, free use, exports, and data handling. Start with 100 free pages, then $10 a month.',
+    description: 'Comparing Bank Statement Scanner and BankConvert on pricing, free use, exports, and data handling. Start with 25 free pages, then $10 a month.',
     crumb: 'BankConvert alternative',
     eyebrow: 'BankConvert alternative',
     h1: 'Bank Statement Scanner vs BankConvert',
     intro: [
       'BankConvert is a full-featured converter with many export formats and plans that scale to thousands of statements a month. It has no free plan, and its entry plan is $49 a month on monthly billing.',
-      'Bank Statement Scanner gives you 100 pages free for your first month, then costs $10 a month for 150 pages. Here’s how the two compare, including where BankConvert is the better pick.',
+      'Bank Statement Scanner gives you 25 pages free, then costs $10 a month for 150 pages. Here’s how the two compare, including where BankConvert is the better pick.',
     ],
     themName: 'BankConvert',
     rows: [
@@ -90,7 +90,7 @@ export const competitors: Competitor[] = [
       {
         heading: 'The cost of a few statements',
         paras: [
-          'If you convert five statements this month, BankConvert’s cheapest monthly option is $49. On Bank Statement Scanner, five six-page statements use 30 of the 150 pages in the $10 plan, and your first month is free.',
+          'If you convert five statements this month, BankConvert’s cheapest monthly option is $49. On Bank Statement Scanner, five six-page statements use 30 of the 150 pages in the $10 plan.',
           'At high volume the picture changes. BankConvert’s Pro plan covers 300 statements a month, and if you convert that many every month, a page plan can work out cheaper.',
         ],
       },
@@ -100,7 +100,7 @@ export const competitors: Competitor[] = [
       them: ['You need QBO, OFX, QFX, or QIF files', 'You convert hundreds of statements every month', 'Your team needs shared seats or an API', 'You want month-to-month plans with high limits'],
     },
     faqs: [
-      { q: 'Does BankConvert have a free plan?', a: 'Its pricing page says there is no free plan. Bank Statement Scanner gives you 100 pages free in your first month, with no card.' },
+      { q: 'Does BankConvert have a free plan?', a: 'Its pricing page says there is no free plan. Bank Statement Scanner gives you 25 pages free, with no card.' },
       { q: 'Which is cheaper?', a: 'For a handful of statements a month, Bank Statement Scanner. For hundreds a month every month, BankConvert’s larger plans may cost less per statement.' },
       QB_FAQ,
     ],
@@ -112,7 +112,7 @@ export const competitors: Competitor[] = [
     category: 'Statement converters',
     card: 'Page-based plans with QBO and Xero export, vs $10 for 150 pages with categories included.',
     seoTitle: 'Bankstatemently Alternative for Bank Statement Conversion',
-    description: 'Bank Statement Scanner vs Bankstatemently: page pricing, free use, exports, and checks compared. 100 pages free your first month.',
+    description: 'Bank Statement Scanner vs Bankstatemently: page pricing, free use, exports, and checks compared. 25 pages free.',
     crumb: 'Bankstatemently alternative',
     eyebrow: 'Bankstatemently alternative',
     h1: 'Bank Statement Scanner vs Bankstatemently',
@@ -144,7 +144,7 @@ export const competitors: Competitor[] = [
       them: ['You need .QBO files for QuickBooks Desktop', 'You want a free tier that renews every month', 'You want an API or MCP integration', 'You convert hundreds of pages every month'],
     },
     faqs: [
-      { q: 'Is Bankstatemently free?', a: 'It has a free tier of 10 pages a month, up to 5 a day. Bank Statement Scanner gives you 100 pages free in your first month, plus 10 without an account.' },
+      { q: 'Is Bankstatemently free?', a: 'It has a free tier of 10 pages a month, up to 5 a day. Bank Statement Scanner gives you 25 pages free, plus 10 without an account.' },
       { q: 'Does Bank Statement Scanner count pages?', a: 'Yes. Each PDF page uses one page (accurate mode uses two). The $10 plan includes 150 pages a month, and subscribers can add packs of 10 pages for $2, 30 for $5, or 100 for $10.' },
       QB_FAQ,
     ],
@@ -159,13 +159,13 @@ export const competitors: Competitor[] = [
     category: 'Statement converters',
     card: 'SOC 2 desktop and server converters from $599.95/yr, vs a $10/month browser tool.',
     seoTitle: 'MoneyThumb Alternative: Bank Statement Scanner vs MoneyThumb',
-    description: 'Bank Statement Scanner vs MoneyThumb on price, reconciliation, exports, and setup. Convert in your browser from $10/month, 100 pages free.',
+    description: 'Bank Statement Scanner vs MoneyThumb on price, reconciliation, exports, and setup. Convert in your browser from $10/month, 25 pages free.',
     crumb: 'MoneyThumb alternative',
     eyebrow: 'MoneyThumb alternative',
     h1: 'Bank Statement Scanner vs MoneyThumb',
     intro: [
       'MoneyThumb has been converting statements for years. It offers desktop converters (2qfx Convert) and online platform plans with reconciliation against the statement summary, SOC 2 Type II, and QuickBooks formats like QBO and QFX.',
-      'That depth comes at a price: platform plans start at $599.95 a year and trials go through MoneyThumb’s team. Bank Statement Scanner runs in your browser, checks every statement against its printed summary too, and starts at $10 a month for 150 pages after a free first month.',
+      'That depth comes at a price: platform plans start at $599.95 a year and trials go through MoneyThumb’s team. Bank Statement Scanner runs in your browser, checks every statement against its printed summary too, and starts at $10 a month for 150 pages after 25 free pages.',
     ],
     themName: 'MoneyThumb',
     rows: [
@@ -194,7 +194,7 @@ export const competitors: Competitor[] = [
     },
     faqs: [
       { q: 'How much does MoneyThumb cost?', a: 'Its platform plans start at $599.95 a year. Desktop license prices aren’t listed on the same page.' },
-      { q: 'Is there a MoneyThumb free trial?', a: 'Yes, but you contact MoneyThumb to set it up. Bank Statement Scanner’s free first month (100 pages) needs no card or call.' },
+      { q: 'Is there a MoneyThumb free trial?', a: 'Yes, but you contact MoneyThumb to set it up. Bank Statement Scanner’s 25 free pages needs no card or call.' },
       QB_FAQ,
     ],
     sources: [{ label: 'MoneyThumb pricing', url: 'https://www.moneythumb.com/pricing' }],
@@ -205,7 +205,7 @@ export const competitors: Competitor[] = [
     category: 'Statement converters',
     card: 'Yearly page allowances with team portals, vs $10 a month for 150 pages, billed monthly.',
     seoTitle: 'Rocket Statements Alternative: Compare Price and Features',
-    description: 'Bank Statement Scanner vs Rocket Statements: pricing, page limits, exports, and team features compared. 100 pages free your first month, then $10 a month.',
+    description: 'Bank Statement Scanner vs Rocket Statements: pricing, page limits, exports, and team features compared. 25 pages free, then $10 a month.',
     crumb: 'Rocket Statements alternative',
     eyebrow: 'Rocket Statements alternative',
     h1: 'Bank Statement Scanner vs Rocket Statements',
@@ -234,11 +234,11 @@ export const competitors: Competitor[] = [
       },
     ],
     fit: {
-      us: ['You want categorization without upgrading', 'Your volume is uneven month to month', 'You want a free first month before paying', 'You want an incognito mode that saves nothing'],
+      us: ['You want categorization without upgrading', 'Your volume is uneven month to month', 'You want to try it free before paying', 'You want an incognito mode that saves nothing'],
       them: ['You run a firm and want client portals', 'You want Sheets or Excel add-ins', 'You need several seats', 'You convert steadily and can pay yearly'],
     },
     faqs: [
-      { q: 'Does Rocket Statements have a free trial?', a: 'Yes, 7 days with 20 pages and no card. Bank Statement Scanner gives you 100 pages free for your first month, with no card.' },
+      { q: 'Does Rocket Statements have a free trial?', a: 'Yes, 7 days with 20 pages and no card. Bank Statement Scanner gives you 25 pages free, with no card.' },
       { q: 'Does Bank Statement Scanner categorize transactions?', a: 'Yes, on every statement, on every plan.' },
       QB_FAQ,
     ],
@@ -546,12 +546,12 @@ export const competitors: Competitor[] = [
       {
         heading: 'Pages add up',
         paras: [
-          'On Parsio’s free plan, 30 credits cover about 10 pages with the AI engine. A single long statement can use that up. Bank Statement Scanner gives you 100 pages free in your first month.',
+          'On Parsio’s free plan, 30 credits cover about 10 pages with the AI engine. A single long statement can use that up. Bank Statement Scanner gives you 25 pages free.',
         ],
       },
     ],
     fit: {
-      us: ['You want statements in a spreadsheet, nothing more', 'You want a free first month of 100 pages', 'You want categories added', 'You want nothing stored'],
+      us: ['You want statements in a spreadsheet, nothing more', 'You want to try 25 pages free', 'You want categories added', 'You want nothing stored'],
       them: ['You’re building automations in Zapier or Make', 'You parse emails and other documents', 'You want a permanent free tier', 'You need webhooks or an API'],
     },
     faqs: [
@@ -697,13 +697,13 @@ export const competitors: Competitor[] = [
     category: 'Desktop & PDF tools',
     card: 'Desktop converter for QBO, QFX and IIF at $19.99/month, vs a $10/month browser tool.',
     seoTitle: 'ProperConvert Alternative: Compare Price and Features',
-    description: 'Bank Statement Scanner vs ProperConvert (ProperSoft, maker of Bank2CSV) on price, formats, and setup. Browser-based from $10/month, 100 pages free.',
+    description: 'Bank Statement Scanner vs ProperConvert (ProperSoft, maker of Bank2CSV) on price, formats, and setup. Browser-based from $10/month, 25 pages free.',
     crumb: 'ProperConvert alternative',
     eyebrow: 'ProperConvert (Bank2CSV) alternative',
     h1: 'Bank Statement Scanner vs ProperConvert',
     intro: [
       'ProperConvert, from ProperSoft (the maker of the older Bank2CSV and PDF2CSV tools), is desktop software for Windows and Mac. It reads PDF, CSV, and Excel statements and writes QuickBooks, Quicken, Xero, and Sage formats, with unlimited pages on its paid plan. Your files stay on your computer.',
-      'Bank Statement Scanner runs in the browser with nothing to install, checks every statement against its printed balances, and costs $10 a month for 150 pages after a free first month. Here’s how they compare, including where ProperConvert is the better pick.',
+      'Bank Statement Scanner runs in the browser with nothing to install, checks every statement against its printed balances, and costs $10 a month for 150 pages after 25 free pages. Here’s how they compare, including where ProperConvert is the better pick.',
     ],
     themName: 'ProperConvert',
     rows: [
@@ -732,7 +732,7 @@ export const competitors: Competitor[] = [
           'Nothing to install or update, on any computer or phone.',
           'Every statement is checked against its own opening and closing balances, with the rows to look at when they don’t add up.',
           'Cheaper when you convert up to a few hundred pages a month.',
-          'A full free first month, with no 10-transaction cap on exports.',
+          '25 free pages to start, with no 10-transaction cap on exports.',
         ],
       },
     ],
@@ -757,13 +757,13 @@ export const competitors: Competitor[] = [
     category: 'Document AI & parsers',
     card: 'A quote-based document AI platform for lenders, vs a self-serve converter from $10/month.',
     seoTitle: 'Docsumo Alternative for Bank Statements',
-    description: 'Docsumo vs Bank Statement Scanner for bank statements: pricing, setup fees, exports, and who each is for. Self-serve from $10/month, 100 pages free.',
+    description: 'Docsumo vs Bank Statement Scanner for bank statements: pricing, setup fees, exports, and who each is for. Self-serve from $10/month, 25 pages free.',
     crumb: 'Docsumo alternative',
     eyebrow: 'Docsumo alternative',
     h1: 'Docsumo vs Bank Statement Scanner for bank statements',
     intro: [
       'Docsumo is a document AI platform built for lenders, insurers, and finance teams processing documents at volume. Its bank statement product extracts transactions and analysis into a loan system, CRM, or data warehouse through an API and webhooks, with SOC 2 Type 2 and ISO 27001.',
-      'Paid plans are by custom quote with setup fees on top. Bank Statement Scanner is self-serve: upload a statement, review the rows, and export CSV or Excel, for $10 a month after a free first month.',
+      'Paid plans are by custom quote with setup fees on top. Bank Statement Scanner is self-serve: upload a statement, review the rows, and export CSV or Excel, for $10 a month after 25 free pages.',
     ],
     themName: 'Docsumo',
     rows: [
@@ -793,7 +793,7 @@ export const competitors: Competitor[] = [
     },
     faqs: [
       { q: 'How much does Docsumo cost?', a: 'Docsumo doesn’t publish paid plan prices. Business and Enterprise are quoted by volume, with a setup fee on top.' },
-      { q: 'Is there a Docsumo free trial?', a: 'Yes: 14 days with up to 1,000 pages. Bank Statement Scanner gives 10 pages without an account and 100 pages free for your first month.' },
+      { q: 'Is there a Docsumo free trial?', a: 'Yes: 14 days with up to 1,000 pages. Bank Statement Scanner gives 10 pages without an account and 25 pages free.' },
       TRIAL_FAQ,
     ],
     sources: [
@@ -807,13 +807,13 @@ export const competitors: Competitor[] = [
     category: 'Statement converters',
     card: 'A credit-based converter with OFX export and an API, from $9/month for 50 pages.',
     seoTitle: 'BankStatementLab Alternative: Compare Price and Features',
-    description: 'Bank Statement Scanner vs BankStatementLab on price, free use, exports, and balance checks. 100 pages free your first month, then $10 a month.',
+    description: 'Bank Statement Scanner vs BankStatementLab on price, free use, exports, and balance checks. 25 pages free, then $10 a month.',
     crumb: 'BankStatementLab alternative',
     eyebrow: 'BankStatementLab alternative',
     h1: 'Bank Statement Scanner vs BankStatementLab',
     intro: [
       'BankStatementLab converts digital and scanned bank statements to Excel, CSV, or OFX, with reconciliation, statement merge, and cash-flow reports on paid plans and a REST API on Pro and Business. It charges one credit per page, from $9 a month for 50 credits.',
-      'Bank Statement Scanner gives you 100 pages free for your first month, then $10 a month for 150 pages, with every statement checked against its printed balances. Here’s how they compare, including where BankStatementLab is the better pick.',
+      'Bank Statement Scanner gives you 25 pages free, then $10 a month for 150 pages, with every statement checked against its printed balances. Here’s how they compare, including where BankStatementLab is the better pick.',
     ],
     themName: 'BankStatementLab',
     rows: [
@@ -833,13 +833,13 @@ export const competitors: Competitor[] = [
           'Cheaper entry plan if you only need about 50 pages a month.',
           'OFX export, for accounting tools that import OFX.',
           'A REST API, statement merge, and cash-flow reports on higher plans.',
-          'A small free allowance every month, not only in the first month.',
+          'A small free allowance every month, not a one-time grant.',
         ],
       },
       {
         heading: 'Where Bank Statement Scanner is stronger',
         bullets: [
-          '100 free pages in your first month, and 10 without an account, against 5 credits a month.',
+          '35 free pages to start (10 without an account, 25 with one), against 5 credits a month.',
           'Page packs that never expire for busy months, so unused pages aren’t lost when the month resets.',
           'Every statement checked against its opening, running, and closing balances, with the rows to look at when they don’t add up.',
           'Scanned statements and an accurate mode on every plan.',
@@ -847,7 +847,7 @@ export const competitors: Competitor[] = [
       },
     ],
     fit: {
-      us: ['You want a full free month to clear a backlog', 'Your volume swings from month to month', 'You want every statement checked against its balances', 'You need CSV or Excel'],
+      us: ['You want 150 pages a month for $10 to clear a backlog', 'Your volume swings from month to month', 'You want every statement checked against its balances', 'You need CSV or Excel'],
       them: ['You need OFX files', 'You want API access', 'You convert about 50 pages a month on a tight budget', 'You want merge and cash-flow reports built in'],
     },
     faqs: [

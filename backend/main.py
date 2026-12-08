@@ -534,7 +534,7 @@ _RATE_LIMIT_SCAN_STATUS = os.environ.get("RATE_LIMIT_SCAN_STATUS", "120/minute")
 
 TRIAL_LIMIT_MESSAGE = (
     f"Trial limit reached. You've used your {FREE_ANON_PAGES} free pages. "
-    f"Create a free account to get {FREE_SIGNUP_PAGES} free pages for your first month."
+    f"Create a free account to get {FREE_SIGNUP_PAGES} more pages free."
 )
 FREE_PAGES_EXCEEDED_CODE = "FREE_PAGES_EXCEEDED"
 TRIAL_LIMIT_CODE = "TRIAL_LIMIT"
@@ -606,7 +606,7 @@ def _anon_pages_used(request: Request) -> int:
 
 
 def _load_billing(user_id: str) -> dict:
-    """Billing row for a signed-in user, granting the one-time free month on first sight."""
+    """Billing row for a signed-in user, granting the one-time free pages on first sight."""
     return ensure_free_grant(user_id, FREE_SIGNUP_PAGES, FREE_SIGNUP_DAYS)
 
 
@@ -765,7 +765,7 @@ async def _prepare_scan(
                 detail={
                     "detail": (
                         f"This scan needs {cost:,} pages. Without an account you can scan {FREE_ANON_PAGES} pages free "
-                        f"({remaining} left). Create a free account to get {FREE_SIGNUP_PAGES} free pages for your first month."
+                        f"({remaining} left). Create a free account to get {FREE_SIGNUP_PAGES} more pages free."
                     ),
                     "code": FREE_PAGES_EXCEEDED_CODE,
                     "pages_required": cost,

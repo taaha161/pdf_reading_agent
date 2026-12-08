@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE_NAME, FREE_SIGNUP_PAGES, FREE_SIGNUP_DAYS, PRICING_SUMMARY, canonical } from '../consts';
+import { SITE_NAME, FREE_SIGNUP_PAGES, PRICING_SUMMARY, canonical } from '../consts';
 
 const PATH = '/bulk-bank-statement-converter';
 const MAX_FILES = 50; // frontend MAX_BULK_FILES / backend MAX_BULK_STATEMENTS
@@ -29,7 +29,7 @@ const uses = [
 
 const faqs = [
   { q: 'How many bank statements can I upload at once?', a: `Up to ${MAX_FILES} PDFs per batch. Each file can be up to your account’s file-size limit. For more, start a second batch when the first finishes.` },
-  { q: 'Do I need an account for bulk upload?', a: `Yes, a free one. New accounts get ${FREE_SIGNUP_PAGES} pages free for the first ${FREE_SIGNUP_DAYS} days, no credit card. Without an account you can convert one statement at a time.` },
+  { q: 'Do I need an account for bulk upload?', a: `Yes, a free one. New accounts get ${FREE_SIGNUP_PAGES} pages free, no credit card. Without an account you can convert one statement at a time.` },
   { q: 'Does bulk upload cost extra?', a: `No. You pay per PDF page, the same as converting one statement at a time. ${PRICING_SUMMARY}` },
   { q: 'Can I mix banks and accounts in one batch?', a: 'Yes. Every row in the combined file carries a Statement column with the source file name, and each statement also has its own sheet, so accounts stay separate. Naming files like “chase-checking-2026-01.pdf” makes the combined sheet easy to filter.' },
   { q: 'What happens if I run out of pages mid-batch?', a: 'The remaining statements pause instead of failing. Get more pages, click resume, and the batch picks up where it stopped. Statements already converted are kept.' },
@@ -81,7 +81,7 @@ const jsonLd = [
       <a class="ink-btn" href="/signup" data-cta="bulk_signup">Start a bulk upload free</a>
       <a class="line-btn" href="/scanner" data-cta="bulk_scanner">Already have an account? Open the scanner</a>
     </div>
-    <p class="note">{FREE_SIGNUP_PAGES} pages free for your first month · No credit card</p>
+    <p class="note">{FREE_SIGNUP_PAGES} pages free · No credit card</p>
   </section>
 
   <section class="container block" aria-labelledby="steps-h">

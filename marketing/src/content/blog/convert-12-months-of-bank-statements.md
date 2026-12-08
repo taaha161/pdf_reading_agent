@@ -155,7 +155,7 @@ A full batch of 12 statements can be downloaded as one unified QuickBooks or Xer
 ### Predictable, page-based pricing
 Bank Statement Scanner uses transparent, pay-as-you-go pricing based entirely on PDF page count, not transaction volume:
 - **10 pages free** without creating an account.
-- **100 pages free** for the first month after signup (no credit card required).
+- **25 pages free** after signup (no credit card required).
 - **$10/month for 150 pages** for ongoing bookkeeping needs.
 - **Flexible page packs** that never expire: add 10 pages for $2, 30 for $5, or 100 for $10 (subscribers), or purchase a standalone 450-page pack for $49.99 without an active subscription.
 

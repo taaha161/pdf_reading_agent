@@ -28,7 +28,7 @@ faqs:
   - q: "Will my transactions be categorized?"
     a: "Yes. Every row gets a category such as groceries, rent, or transfers, and you can edit any of them before exporting."
   - q: "Is it free?"
-    a: "You can convert up to 10 pages without an account, and you get 100 pages free in your first month after signing up, with no card needed."
+    a: "You can convert up to 10 pages without an account, and you get 25 more pages free after signing up, with no card needed."
 sources:
   - label: "Chime Help: Do I get account statements from Chime?"
     url: "https://help.chime.com/hc/en-us/articles/224995928-Do-I-receive-account-statements-from-Chime-"

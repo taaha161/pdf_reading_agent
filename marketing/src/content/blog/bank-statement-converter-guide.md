@@ -162,7 +162,7 @@ Good ones can. Scanned PDFs need OCR to read the text first. Bank Statement Scan
 
 ### Is there a free bank statement converter?
 
-Bank Statement Scanner lets you convert 10 pages without an account, and new accounts get 100 pages free for the first month with no credit card.
+Bank Statement Scanner lets you convert 10 pages without an account, and new accounts get 25 pages free with no credit card.
 
 ## Sources
 

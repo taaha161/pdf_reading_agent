@@ -20,7 +20,7 @@ export const PERSONAS: Persona[] = [
     name: 'Accountants',
     seoTitle: 'Bank Statement Converter for Accountants and CPA Firms',
     description:
-      'Convert client bank statement PDFs into clean, categorized Excel or CSV files in seconds. Built for accountants and CPA firms. 100 pages free your first month.',
+      'Convert client bank statement PDFs into clean, categorized Excel or CSV files in seconds. Built for accountants and CPA firms. 25 pages free.',
     eyebrow: 'For accountants and CPA firms',
     h1: 'Spend tax season on advice, not retyping client statements.',
     sub: 'Upload a client’s bank or credit card statement. Get every transaction back in clean, categorized columns, ready for your workpapers or QuickBooks.',
@@ -56,7 +56,7 @@ export const PERSONAS: Persona[] = [
     name: 'Bookkeepers',
     seoTitle: 'Bank Statement to Excel and CSV for Bookkeepers',
     description:
-      'Turn client bank statement PDFs into categorized spreadsheets ready for QuickBooks or Xero, for catch-up work or month-end close. 100 pages free.',
+      'Turn client bank statement PDFs into categorized spreadsheets ready for QuickBooks or Xero, for catch-up work or month-end close. 25 pages free.',
     eyebrow: 'For bookkeepers',
     h1: 'Catch-up bookkeeping without retyping a single statement.',
     sub: 'Upload the PDF. Get a categorized spreadsheet ready for QuickBooks or Xero in seconds, so you review a finished file instead of typing one.',
@@ -92,7 +92,7 @@ export const PERSONAS: Persona[] = [
     name: 'Tax preparers',
     seoTitle: 'Bank Statement Converter for Tax Preparers',
     description:
-      'Turn client bank and credit card statement PDFs into categorized Excel or CSV for Schedule C and tax workpapers. 100 pages free your first month.',
+      'Turn client bank and credit card statement PDFs into categorized Excel or CSV for Schedule C and tax workpapers. 25 pages free.',
     eyebrow: 'For tax preparers',
     h1: 'A year of client statements, sorted by category before you open the return.',
     sub: 'Clients hand you twelve PDFs and a shoebox. Upload the statements and get every transaction back categorized, so you total expenses instead of typing them.',
@@ -151,7 +151,7 @@ export const PERSONAS: Persona[] = [
       },
       {
         q: 'Can I try it without signing up?',
-        a: 'Yes. Convert up to 10 pages without an account. Sign up for 100 free pages in your first month, no card needed.',
+        a: 'Yes. Convert up to 10 pages without an account. Sign up for 25 free pages, no card needed.',
       },
       {
         q: 'What does it cost after that?',

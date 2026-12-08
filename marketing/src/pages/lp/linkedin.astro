@@ -1,6 +1,7 @@
 ---
 /**
- * LinkedIn paid-ad landing page: first month free (100 pages, no card — the same free month every account gets).
+ * LinkedIn paid-ad landing page: first month of the $10 plan free (a 30-day Stripe trial, no card needed;
+ * the trial cancels itself if no card is added). Every account also gets the normal free signup pages.
  *
  * Conversion rules this page follows:
  *  1. One big idea, repeated in every headline: "Never type a bank statement into Excel again."
@@ -31,7 +32,7 @@ const SCAN_LABEL = 'Convert a statement free';
 const ALT_LABEL = 'or claim your free month now';
 
 // Risk reversal right under every CTA: answers "what will this cost me?" at the moment of the click.
-const REASSURE = ['No signup to try', `${FREE_SIGNUP_PAGES} pages free your first month`, 'No card needed'];
+const REASSURE = ['No signup to try', `${FREE_SIGNUP_PAGES} pages free to start`, 'No card needed'];
 
 // Message match: each LinkedIn ad links with ?v=<key> so the eyebrow and subhead
 // echo the ad the visitor just clicked. The H1 (the big idea) never changes.
@@ -92,11 +93,11 @@ const faqs = [
   },
   {
     q: 'What does the free month include?',
-    a: `${FREE_SIGNUP_PAGES} statement pages, free for your first 30 days. That covers about 16 six-page statements. After that, keep going for $${PLAN_PRICE} a month for ${PLAN_PAGES} pages, or buy ${BULK_PACK_TEXT} once with no subscription. Nothing renews unless you choose a plan.`,
+    a: `Your first month of the $${PLAN_PRICE} plan, free: ${PLAN_PAGES} statement pages, about 25 six-page statements, plus the ${FREE_SIGNUP_PAGES} free pages every account gets. After that, keep going for $${PLAN_PRICE} a month, or buy ${BULK_PACK_TEXT} once with no subscription. If you don’t add a card, the plan simply ends.`,
   },
   {
     q: 'Do I need a credit card?',
-    a: `No. You can convert ${FREE_ANON_PAGES} pages without an account, and your ${FREE_SIGNUP_PAGES} free pages start the moment you sign up. You only add a card if you choose the $${PLAN_PRICE}/month plan or a page pack.`,
+    a: `No. You can convert ${FREE_ANON_PAGES} pages without an account, and your ${FREE_SIGNUP_PAGES} free pages start the moment you sign up. The free plan month needs no card either. You only add a card to keep the $${PLAN_PRICE}/month plan after it, or to buy a page pack.`,
   },
   {
     q: 'Is my financial data safe?',
@@ -107,7 +108,7 @@ const faqs = [
 
 <Base
   title="Never Type a Bank Statement Into Excel Again"
-  description="Upload a bank statement PDF and get a clean, categorized Excel spreadsheet in seconds. Your first month includes 100 pages free, no card needed."
+  description="Upload a bank statement PDF and get a clean, categorized Excel spreadsheet in seconds. You get 25 pages free, no card needed."
   path="/lp/linkedin"
   noindex
   bare
@@ -125,7 +126,7 @@ const faqs = [
           <img src={logo.src} alt="" width="28" height="28" />
           {SITE_NAME}
         </span>
-        <span class="topbar-offer">First month free: {FREE_SIGNUP_PAGES} pages, no card</span>
+        <span class="topbar-offer">First month free: {PLAN_PAGES} pages, no card</span>
       </div>
     </div>
 
@@ -212,7 +213,7 @@ const faqs = [
           ))}
           <div class="vs-row vs-cost" role="row">
             <div class="vs-cell vs-old" role="cell"><span class="vs-mark vs-mark--old" aria-hidden="true">✕</span>Costs you hours, every single month</div>
-            <div class="vs-cell vs-new" role="cell"><span class="vs-gift" aria-hidden="true">🎁</span><span><strong>$0 for your first month</strong>, {FREE_SIGNUP_PAGES} pages included</span></div>
+            <div class="vs-cell vs-new" role="cell"><span class="vs-gift" aria-hidden="true">🎁</span><span><strong>$0 for your first month</strong>, {PLAN_PAGES} pages included</span></div>
           </div>
         </div>
       </div>
@@ -267,7 +268,7 @@ const faqs = [
           <h2>Your first month is free. Stop typing statements today.</h2>
           <p class="offer-price"><s>$10</s> <strong>$0</strong> <span>for your first month</span></p>
           <ul class="offer-list">
-            <li>{FREE_SIGNUP_PAGES} pages free, about 16 six-page statements</li>
+            <li>{PLAN_PAGES} pages in your free month, about 25 six-page statements</li>
             <li>Excel and CSV exports, every bank, scanned PDFs included</li>
             <li>No card needed. After that, ${PLAN_PRICE}/month for {PLAN_PAGES} pages</li>
           </ul>

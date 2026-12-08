@@ -159,7 +159,7 @@ If you are tired of fixing broken columns, scrambling to assemble records at tax
 
 ### Is Bank Statement Scanner free?
 
-You can convert 10 pages without an account. New accounts get 100 pages free for the first month with no credit card. After that it's $10 a month for 150 pages, or a one-time 450-page pack for $49.99.
+You can convert 10 pages without an account. New accounts get 25 pages free with no credit card. After that it's $10 a month for 150 pages, or a one-time 450-page pack for $49.99.
 
 ### What are the risks of free online converters?
 
