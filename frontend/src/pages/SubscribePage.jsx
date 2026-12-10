@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { LANDING_URL } from "../lib/seo";
 import { useAuth } from "../contexts/AuthContext";
-import { createCheckoutSession, getBillingBalance, startPaidSignup } from "../api/client";
+import { createCheckoutSession, getBillingBalance, getUsage, startPaidSignup } from "../api/client";
 import { getPendingReferral } from "../lib/referral";
-import { getOffer } from "../lib/offer";
+import { LOW_PAGES_OFFER, getOffer } from "../lib/offer";
 import SignupLayout, { BenefitList, SecurityList, ValuePanel } from "../components/SignupLayout";
 import { PLAN_PAGES, PLAN_PRICE } from "../lib/pricing";
 
@@ -26,12 +26,16 @@ export default function SubscribePage() {
       try {
         let url;
         if (user && accessToken) {
-          const balance = await getBillingBalance(accessToken).catch(() => null);
+          const [balance, usage] = await Promise.all([
+            getBillingBalance(accessToken).catch(() => null),
+            getUsage().catch(() => null), // free_month_offer: running out and never subscribed
+          ]);
           if (balance?.subscription_active) {
             window.location.replace("/settings");
             return;
           }
-          url = await createCheckoutSession("subscription", user.email ?? undefined, getOffer(user), accessToken);
+          const offer = getOffer(user) ?? (usage?.free_month_offer ? LOW_PAGES_OFFER : null);
+          url = await createCheckoutSession("subscription", user.email ?? undefined, offer, accessToken);
         } else {
           url = await startPaidSignup(getPendingReferral());
         }

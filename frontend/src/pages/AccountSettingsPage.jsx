@@ -5,7 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useUsage } from "../contexts/UsageContext";
 import { supabase } from "../lib/supabase";
 import { cancelSubscription, createCheckoutSession, deleteAccount, getBillingBalance, getSubscription, resumeSubscription } from "../api/client";
-import { OFFERS, getOffer } from "../lib/offer";
+import { LOW_PAGES_OFFER, LOW_PAGES_OFFER_COPY, OFFERS, getOffer } from "../lib/offer";
 import { describeDiscount, discountedPrice, formatPrice } from "../lib/referral";
 import { ACCURATE_MULTIPLIER, BULK_PACK, FREE_SIGNUP_PAGES, PAGE_PACKS, PLAN_PAGES, PLAN_PRICE, formatExpiry } from "../lib/pricing";
 import "./AccountSettingsPage.css";
@@ -215,10 +215,12 @@ export default function AccountSettingsPage() {
     }
   };
 
-  const offer = getOffer(user);
   // Show the balance the sidebar already loaded right away; /api/billing/balance
   // (which adds the referral discount) replaces it when it arrives.
   const { usage } = useUsage();
+  // Ad offer first; otherwise the running-out first-month-free offer (see FreeMonthBanner).
+  const offer = getOffer(user) ?? (usage?.free_month_offer ? LOW_PAGES_OFFER : null);
+  const offerCopy = offer ? OFFERS[offer] ?? LOW_PAGES_OFFER_COPY : null;
   const balance = billingBalance ?? (usage?.authenticated && usage.pages_remaining != null ? usage : null);
   // Affiliate referral discount (server-side terms; checkout applies it).
   const referral = billingBalance?.referral_discount ?? null;
@@ -426,14 +428,14 @@ export default function AccountSettingsPage() {
                         <li>Larger uploads, up to 50 MB</li>
                         <li>Cancel anytime</li>
                       </ul>
-                      {offer && <p className="billing-plan-note">{OFFERS[offer].label}.</p>}
+                      {offerCopy && <p className="billing-plan-note">{offerCopy.label}.</p>}
                       <button
                         type="button"
                         className="billing-plan-cta billing-plan-cta--primary"
                         onClick={handleSubscribe}
                         disabled={billingLoading}
                       >
-                        {billingLoading ? "Redirecting…" : offer ? OFFERS[offer].cta : `Subscribe for ${planPriceLabel}`}
+                        {billingLoading ? "Redirecting…" : offerCopy ? offerCopy.cta : `Subscribe for ${planPriceLabel}`}
                       </button>
                     </article>
                     <article className="billing-plan" aria-labelledby="plan-once">

@@ -7,6 +7,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useUsage } from "../contexts/UsageContext";
 import { OFFERS, getOffer } from "../lib/offer";
 import { BULK_PACK, FREE_ANON_PAGES, FREE_SIGNUP_PAGES, PLAN_PAGES, PLAN_PRICE, formatExpiry } from "../lib/pricing";
+import FreeMonthBanner from "./FreeMonthBanner";
 import "./AppLayout.css";
 
 export default function AppLayout({ children }) {
@@ -27,6 +28,8 @@ export default function AppLayout({ children }) {
   // Ad-campaign offer (e.g. LinkedIn first month free) until they subscribe.
   const offer = getOffer(user);
   const showOffer = isLoggedIn && offer && usage && !usage.subscription_active;
+  // Running out and never subscribed: first month free, on every page until they subscribe.
+  const showFreeMonth = isLoggedIn && !showOffer && !!usage?.free_month_offer && !usage.subscription_active;
 
   return (
     <div className={"app-layout" + (isGuest ? " app-layout--guest" : "")}>
@@ -150,6 +153,7 @@ export default function AppLayout({ children }) {
               <Link to="/settings">{OFFERS[offer].cta}</Link>
             </div>
           )}
+          {showFreeMonth && <FreeMonthBanner pagesLeft={usage.pages_remaining} email={email} />}
           {children}
         </main>
       </div>

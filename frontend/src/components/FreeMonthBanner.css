@@ -1,0 +1,82 @@
+.free-month-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sheet-shadow);
+}
+
+.free-month-banner-copy {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.free-month-banner-eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+.free-month-banner-title {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.free-month-banner-title mark {
+  background: var(--hi);
+  color: inherit;
+  padding: 0 4px;
+}
+
+.free-month-banner-sub {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.free-month-banner-error {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: var(--color-error);
+}
+
+.free-month-banner-cta {
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.free-month-banner-cta:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.free-month-banner-cta:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+@media (max-width: 560px) {
+  .free-month-banner-cta {
+    width: 100%;
+  }
+}

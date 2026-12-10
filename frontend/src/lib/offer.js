@@ -21,6 +21,11 @@ export const OFFERS = {
   linkedin1m: { label: "LinkedIn offer: your first month of the $10 plan is free", cta: "Claim free plan month" },
 };
 
+// In-app offer for a never-subscribed user running out of pages (server sets
+// usage.free_month_offer and re-checks the balance at checkout). Not a URL offer.
+export const LOW_PAGES_OFFER = "lowpages1m";
+export const LOW_PAGES_OFFER_COPY = { label: "Your first month of the $10 plan is free", cta: "Claim free month" };
+
 function readJson(storage, key) {
   try {
     return JSON.parse(storage.getItem(key) || "null");

@@ -56,7 +56,13 @@ _FRONTEND_URL = (os.environ.get("FRONTEND_URL", "http://localhost:5173") or "htt
 # a client can't invent its own discount.
 OFFERS: dict[str, int] = {
     "linkedin1m": 30,  # LinkedIn paid-ad landing page (/lp/linkedin): first month free
+    "lowpages1m": 30,  # in-app banner once a never-subscribed user is down to LOW_PAGES_OFFER_AT pages
 }
+
+# In-app "first month free" banner: shown (and the offer honored at checkout) when a user
+# who has never subscribed has this many pages or fewer left.
+LOW_PAGES_OFFER = "lowpages1m"
+LOW_PAGES_OFFER_AT = 5
 
 
 def offer_trial_days(offer: str | None) -> int:
@@ -76,6 +82,20 @@ def _has_had_subscription(customer_id: str) -> bool:
     except StripeError as e:
         logger.warning("Subscription history lookup failed; skipping offer: %s", e)
         return True
+
+
+def never_subscribed(user_id: str) -> bool:
+    """True if this user has never had a subscription (no Stripe customer, or one with no
+    subscription history). Doesn't create a customer. Fails closed (False) when Stripe is
+    unavailable or errors, so the offer banner just stays hidden."""
+    row = get_billing(user_id)
+    customer_id = row.get("stripe_customer_id") if row else None
+    if not customer_id:
+        return True
+    if not _stripe_available():
+        return False
+    stripe.api_key = _STRIPE_KEY
+    return not _has_had_subscription(customer_id)
 
 
 def _referral_coupon_id(discount: dict) -> str | None:

@@ -75,11 +75,14 @@ from services.billing import (
     FREE_ANON_PAGES,
     FREE_SIGNUP_DAYS,
     FREE_SIGNUP_PAGES,
+    LOW_PAGES_OFFER,
+    LOW_PAGES_OFFER_AT,
     NoSubscription,
     PackNotAllowed,
     create_checkout_session,
     get_subscription_status,
     handle_webhook,
+    never_subscribed,
     set_subscription_canceling,
     scan_cost_pages,
 )
@@ -1463,10 +1466,23 @@ def get_usage(
         trial_limit=0,
         trial_remaining=0,
         subscription_active=_subscription_active(billing),
+        free_month_offer=_free_month_offer(user_id, billing),
         max_file_bytes=_max_file_size(user_id, billing),
         **_review_prompt_fields(user_id),
         **_billing_fields(billing),
     )
+
+
+def _free_month_offer(user_id: str, billing: dict | None) -> bool:
+    """In-app first-month-free banner: a never-subscribed user down to LOW_PAGES_OFFER_AT pages.
+    Usage must not fail on this; any error just hides the banner."""
+    if _subscription_active(billing) or pages_available(billing) > LOW_PAGES_OFFER_AT:
+        return False
+    try:
+        return never_subscribed(user_id)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("free-month offer lookup failed (continuing): %s", e)
+        return False
 
 
 def _review_prompt_fields(user_id: str) -> dict:
@@ -1484,12 +1500,15 @@ def create_billing_checkout_session(body: CheckoutSessionRequest, user_id: str =
     """Create Stripe Checkout session for subscription or top-up. Returns URL to redirect user."""
     if body.mode not in ("subscription", "topup"):
         raise HTTPException(400, "mode must be 'subscription' or 'topup'")
+    offer = body.offer
+    if (offer or "").strip().lower() == LOW_PAGES_OFFER and pages_available(_load_billing(user_id)) > LOW_PAGES_OFFER_AT:
+        offer = None  # the low-balance offer is only for users who are actually running out
     try:
         result = create_checkout_session(
             user_id,
             body.mode,
             email=body.email,
-            offer=body.offer,
+            offer=offer,
             ga_client_id=body.ga_client_id,
             ga_session_id=body.ga_session_id,
             ad_opt_out=body.ad_opt_out,
