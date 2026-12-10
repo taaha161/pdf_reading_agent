@@ -210,6 +210,7 @@ class UsageResponse(BaseModel):
     max_file_bytes: int = 20 * 1024 * 1024  # upload limit for this caller's tier
     review_claim: Optional[str] = None  # authenticated only: None | pending | granted | rejected
     scan_count: Optional[int] = None  # authenticated only: scans run (review card shows after a few)
+    free_month_offer: bool = False  # authenticated only: never subscribed and <= LOW_PAGES_OFFER_AT pages left
 
 
 class CheckoutSessionRequest(BaseModel):
