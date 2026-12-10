@@ -8,7 +8,7 @@ import "./FreeMonthBanner.css";
 /**
  * First month free, shown on every app page once a never-subscribed user is down to a few
  * pages (the server decides: usage.free_month_offer). No dismiss: it stays until they subscribe.
- * Checkout applies the lowpages1m offer as a 30-day trial; no card is asked for.
+ * Checkout applies the lowpages1m offer as a 30-day trial. A card is collected; nothing is charged today.
  */
 export default function FreeMonthBanner({ pagesLeft, email }) {
   const [loading, setLoading] = useState(false);
@@ -45,7 +45,7 @@ export default function FreeMonthBanner({ pagesLeft, email }) {
           Your first month is <mark>free</mark>
         </h2>
         <p className="free-month-banner-sub">
-          {PLAN_PAGES} pages a month, $0 today, no card needed. ${PLAN_PRICE}/month after if you keep it. Cancel anytime.
+          {PLAN_PAGES} pages a month, $0 today. ${PLAN_PRICE}/month after that. Cancel anytime before your first charge.
         </p>
         {error && (
           <p className="free-month-banner-error" role="alert">

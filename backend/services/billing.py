@@ -282,7 +282,8 @@ def create_checkout_session(
                 subscription_data["trial_period_days"] = trial_days
                 subscription_data["metadata"]["offer"] = offer.strip().lower()
             if trial_days and "trial_period_days" in subscription_data:
-                # No card was taken (see payment_method_collection below): end the trial cleanly.
+                # Safety net: a card is always collected (see below), but if it's somehow missing,
+                # end the trial cleanly instead of going past_due.
                 subscription_data["trial_settings"] = {"end_behavior": {"missing_payment_method": "cancel"}}
             promo: dict = {"allow_promotion_codes": True}
             coupon_id = None
@@ -300,8 +301,9 @@ def create_checkout_session(
                 client_reference_id=user_id,
                 subscription_data=subscription_data,
                 metadata={"user_id": user_id, **ga_meta},
-                # Don't ask for a card when nothing is due today (free-month promo codes, trials).
-                payment_method_collection="if_required",
+                # Always take a card, even when nothing is due today (free-month promo codes,
+                # trials), so the plan renews into a paid month instead of lapsing.
+                payment_method_collection="always",
                 **promo,
             )
         else:

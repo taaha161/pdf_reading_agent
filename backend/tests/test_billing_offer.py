@@ -35,13 +35,13 @@ def test_known_offer_adds_trial_for_first_time_subscriber(stripe_configured):
     data = _checkout("linkedin1m")
     assert data["trial_period_days"] == 30
     assert data["metadata"] == {"user_id": "user-1", "offer": "linkedin1m"}
-    # No card is taken for a trial, so the trial must end cleanly rather than go past_due.
+    # Safety net if a trial somehow ends without a card: cancel rather than go past_due.
     assert data["trial_settings"] == {"end_behavior": {"missing_payment_method": "cancel"}}
 
 
-def test_subscription_checkout_skips_card_when_nothing_is_due(stripe_configured):
+def test_subscription_checkout_always_collects_card(stripe_configured):
     kw = _checkout(None, full=True)
-    assert kw["payment_method_collection"] == "if_required"
+    assert kw["payment_method_collection"] == "always"
     assert "trial_settings" not in kw["subscription_data"]
 
 

@@ -109,8 +109,9 @@ def create_guest_checkout(
             cancel_url=f"{app}/?checkout=cancelled#pricing",
             subscription_data={"metadata": dict(meta)},
             metadata=meta,
-            # Don't ask for a card when nothing is due today (free-month promo codes).
-            payment_method_collection="if_required",
+            # Always take a card, even when nothing is due today (free-month promo codes),
+            # so the plan renews into a paid month instead of lapsing.
+            payment_method_collection="always",
             **promo,
         )
     except StripeError as e:
