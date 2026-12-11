@@ -1837,5 +1837,24 @@ async def stripe_webhook(request: Request):
 
 # Public v1 API (API keys, for AI agents and scripts). Imported last: it uses helpers defined above.
 import api_v1  # noqa: E402
+import mcp_server  # noqa: E402
+from contextlib import asynccontextmanager  # noqa: E402
+from starlette.routing import Route  # noqa: E402
 
 app.include_router(api_v1.router)
+
+# Remote MCP server (Streamable HTTP) for AI agents, same API keys as /v1.
+for _mcp_path in ("/mcp", "/mcp/"):
+    app.router.routes.append(Route(_mcp_path, mcp_server.endpoint, methods=["GET", "POST", "DELETE"], include_in_schema=False))
+
+_base_lifespan = app.router.lifespan_context
+
+
+@asynccontextmanager
+async def _lifespan_with_mcp(app_):
+    async with mcp_server.running():
+        async with _base_lifespan(app_) as state:
+            yield state
+
+
+app.router.lifespan_context = _lifespan_with_mcp
