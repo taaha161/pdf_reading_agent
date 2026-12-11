@@ -41,6 +41,10 @@ from slowapi.errors import RateLimitExceeded
 
 from auth import get_current_claims, get_current_user, get_current_user_optional
 from models.schemas import (
+    ApiKeyCreated,
+    ApiKeyCreateRequest,
+    ApiKeyInfo,
+    ApiKeyListResponse,
     BulkExportRequest,
     ReviewClaimRequest,
     AffiliateCreateRequest,
@@ -115,6 +119,7 @@ from services.pdf_processor import (
     decrypt_pdf,
     extract_text_from_pdf,
 )
+from services.api_keys import MAX_ACTIVE_KEYS, display_prefix, generate_key, hash_key
 from services.datalab_client import start_file_sweeper
 from services.scan_jobs import create_scan, fail_scan, finish_scan, get_scan, set_stage as set_scan_stage
 from services.recaptcha import verify_recaptcha
@@ -533,6 +538,7 @@ _RATE_LIMIT_FEEDBACK = os.environ.get("RATE_LIMIT_FEEDBACK", "10/hour")
 _RATE_LIMIT_REVIEW_CLAIM = os.environ.get("RATE_LIMIT_REVIEW_CLAIM", "5/hour")
 _RATE_LIMIT_FETCH_URL = os.environ.get("RATE_LIMIT_FETCH_URL", "10/minute")
 _RATE_LIMIT_SCAN_STATUS = os.environ.get("RATE_LIMIT_SCAN_STATUS", "120/minute")
+_RATE_LIMIT_API_KEYS = os.environ.get("RATE_LIMIT_API_KEYS", "20/hour")
 
 
 TRIAL_LIMIT_MESSAGE = (
@@ -1289,6 +1295,46 @@ def submit_feedback(
         )
     except Exception as e:  # noqa: BLE001
         logger.warning("feedback notification failed (continuing): %s", e)
+    return {"ok": True}
+
+
+def _api_key_info(row: dict) -> ApiKeyInfo:
+    def iso(v):
+        return v.isoformat() if v is not None else None
+
+    return ApiKeyInfo(
+        id=row["id"], name=row["name"], prefix=row["prefix"],
+        created_at=iso(row.get("created_at")), last_used_at=iso(row.get("last_used_at")),
+    )
+
+
+@app.get("/api/keys", response_model=ApiKeyListResponse)
+def list_keys(user_id: str = Depends(get_current_user)):
+    """The signed-in user's active API keys (prefix only, never the key)."""
+    return ApiKeyListResponse(keys=[_api_key_info(r) for r in store.list_api_keys(user_id)])
+
+
+@app.post("/api/keys", response_model=ApiKeyCreated, status_code=201)
+@limiter.limit(_RATE_LIMIT_API_KEYS)
+def create_key(request: Request, body: ApiKeyCreateRequest, user_id: str = Depends(get_current_user)):
+    """Create an API key for agents/scripts. The full key is in this response only.
+
+    Browser session only (get_current_user): an API key cannot mint more keys.
+    """
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(400, "Give the key a name.")
+    if store.count_active_api_keys(user_id) >= MAX_ACTIVE_KEYS:
+        raise HTTPException(409, f"You can have up to {MAX_ACTIVE_KEYS} active API keys. Revoke one first.")
+    key = generate_key()
+    row = store.create_api_key(user_id, name, display_prefix(key), hash_key(key))
+    return ApiKeyCreated(**_api_key_info(row).model_dump(), key=key)
+
+
+@app.delete("/api/keys/{key_id}")
+def revoke_key(key_id: str, user_id: str = Depends(get_current_user)):
+    if not store.revoke_api_key(user_id, key_id):
+        raise HTTPException(404, "API key not found")
     return {"ok": True}
 
 

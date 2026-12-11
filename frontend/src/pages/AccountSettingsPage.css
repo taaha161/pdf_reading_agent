@@ -399,3 +399,49 @@
   flex-wrap: wrap;
   gap: 0.6rem;
 }
+
+/* API keys */
+.api-key-created {
+  border: 2px solid var(--ink, var(--color-border));
+  border-radius: var(--radius-sm, 6px);
+  padding: 0.9rem 1rem;
+  margin: 1rem 0;
+  background: var(--hi, transparent);
+}
+.api-key-created p { margin: 0 0 0.5rem; }
+.api-key-created-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+.api-key-value {
+  flex: 1 1 18rem;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--paper, #fff);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  word-break: break-all;
+  user-select: all;
+}
+.api-key-created-row .auth-btn { width: auto; margin: 0; }
+.api-key-dismiss, .api-key-revoke {
+  background: none;
+  border: none;
+  padding: 0.25rem 0;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  color: var(--color-text);
+}
+.api-key-dismiss { margin-top: 0.5rem; font-size: 0.9rem; }
+.api-key-revoke { color: #b42318; }
+.api-key-revoke:disabled { opacity: 0.5; cursor: default; }
+.api-key-list { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+.api-key-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--color-border);
+}
+.api-key-name { font-weight: 600; margin-right: 0.5rem; }
+.api-key-prefix { font-size: 0.85rem; }
+.api-key-meta { display: block; font-size: 0.85rem; color: var(--color-text-muted, inherit); margin-top: 0.15rem; }

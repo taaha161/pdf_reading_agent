@@ -366,3 +366,24 @@ class AffiliateUpdateRequest(BaseModel):
 
 class AffiliatePayoutRequest(BaseModel):
     before: Optional[datetime] = None  # mark pending commissions up to this time paid (default: now)
+
+
+class ApiKeyCreateRequest(BaseModel):
+    """Create an API key. name = a label so the user can tell keys apart (e.g. "Claude agent")."""
+    name: str = Field(..., min_length=1, max_length=60)
+
+
+class ApiKeyInfo(BaseModel):
+    id: str
+    name: str
+    prefix: str
+    created_at: Optional[str] = None
+    last_used_at: Optional[str] = None
+
+
+class ApiKeyCreated(ApiKeyInfo):
+    key: str  # full plaintext key: shown once, never stored
+
+
+class ApiKeyListResponse(BaseModel):
+    keys: list[ApiKeyInfo]

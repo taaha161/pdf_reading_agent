@@ -335,6 +335,7 @@ def delete_user_data(user_id: str) -> None:
         cur.execute("DELETE FROM scan_feedback WHERE user_id = %s", (user_id,))
         # Commission rows stay (affiliate payout records); the referral link goes.
         cur.execute("DELETE FROM affiliate_referrals WHERE user_id = %s", (user_id,))
+        cur.execute("DELETE FROM api_keys WHERE user_id = %s", (user_id,))
 
 
 def record_trial_run(job_id: str, client_ip_hash: str | None = None, pages: int | None = None) -> None:
@@ -961,3 +962,64 @@ def mark_commissions_paid(affiliate_id: str, before: datetime | None = None) -> 
         )
         rows = cur.fetchall()
     return {"count": len(rows), "total_cents": sum(r["commission_cents"] for r in rows)}
+
+
+# --- API keys (agent / programmatic access) ---
+
+def count_active_api_keys(user_id: str) -> int:
+    with _cursor() as cur:
+        cur.execute("SELECT COUNT(*) AS n FROM api_keys WHERE user_id = %s AND revoked_at IS NULL", (user_id,))
+        return int(cur.fetchone()["n"] or 0)
+
+
+def create_api_key(user_id: str, name: str, prefix: str, key_hash: str) -> dict:
+    """Store a new key (hash only). Returns {id, name, prefix, created_at, last_used_at}."""
+    with _cursor() as cur:
+        cur.execute(
+            """
+            INSERT INTO api_keys (user_id, name, prefix, key_hash)
+            VALUES (%s, %s, %s, %s)
+            RETURNING id::text AS id, name, prefix, created_at, last_used_at
+            """,
+            (user_id, name, prefix, key_hash),
+        )
+        return dict(cur.fetchone())
+
+
+def list_api_keys(user_id: str) -> list[dict]:
+    """Active keys for a user, newest first."""
+    with _cursor() as cur:
+        cur.execute(
+            """
+            SELECT id::text AS id, name, prefix, created_at, last_used_at
+            FROM api_keys WHERE user_id = %s AND revoked_at IS NULL
+            ORDER BY created_at DESC
+            """,
+            (user_id,),
+        )
+        return [dict(r) for r in cur.fetchall()]
+
+
+def revoke_api_key(user_id: str, key_id: str) -> bool:
+    """Revoke a key the user owns. False if no such active key."""
+    with _cursor() as cur:
+        cur.execute(
+            "UPDATE api_keys SET revoked_at = NOW() WHERE id::text = %s AND user_id = %s AND revoked_at IS NULL",
+            (key_id, user_id),
+        )
+        return cur.rowcount == 1
+
+
+def get_user_id_by_api_key_hash(key_hash: str) -> str | None:
+    """user_id for an active key, touching last_used_at. None if unknown or revoked."""
+    with _cursor() as cur:
+        cur.execute(
+            """
+            UPDATE api_keys SET last_used_at = NOW()
+            WHERE key_hash = %s AND revoked_at IS NULL
+            RETURNING user_id
+            """,
+            (key_hash,),
+        )
+        row = cur.fetchone()
+    return row["user_id"] if row else None
