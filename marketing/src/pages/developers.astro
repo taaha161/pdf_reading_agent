@@ -1,0 +1,264 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_NAME, FREE_SIGNUP_PAGES, API_BASE_URL, MCP_URL, OPENAPI_URL, API_KEYS_URL, API_PRICING_SUMMARY, canonical, WEBSITE_ID } from '../consts';
+
+const PATH = '/developers';
+
+const curlUpload = `curl -X POST "${API_BASE_URL}/v1/scans?wait=60" \\
+  -H "Authorization: Bearer $BSS_API_KEY" \\
+  -F "file=@chase-january.pdf"`;
+
+const curlUrl = `curl -X POST "${API_BASE_URL}/v1/scans/json?wait=60" \\
+  -H "Authorization: Bearer $BSS_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"url": "https://example.com/statements/jan.pdf", "mode": "fast"}'`;
+
+const python = `import os, requests
+
+API = "${API_BASE_URL}/v1"
+headers = {"Authorization": f"Bearer {os.environ['BSS_API_KEY']}"}
+
+with open("chase-january.pdf", "rb") as f:
+    scan = requests.post(f"{API}/scans", params={"wait": 60}, headers=headers,
+                         files={"file": f}).json()
+
+while scan["status"] == "running":   # long statements: keep polling
+    scan = requests.get(f"{API}/scans/{scan['scan_id']}", params={"wait": 30},
+                        headers=headers).json()
+
+for t in scan["result"]["transactions"]:
+    print(t["date"], t["description"], t["amount"], t["type"], t["category"])
+
+csv = requests.get(f"{API}/scans/{scan['scan_id']}/export",
+                   params={"format": "quickbooks"}, headers=headers).text`;
+
+const js = `const API = "${API_BASE_URL}/v1";
+const headers = { Authorization: \`Bearer \${process.env.BSS_API_KEY}\` };
+
+const form = new FormData();
+form.append("file", new Blob([await fs.promises.readFile("jan.pdf")]), "jan.pdf");
+let scan = await (await fetch(\`\${API}/scans?wait=60\`, { method: "POST", headers, body: form })).json();
+while (scan.status === "running") {
+  scan = await (await fetch(\`\${API}/scans/\${scan.scan_id}?wait=30\`, { headers })).json();
+}
+console.log(scan.result.transactions.length, "transactions", scan.result.reconciliation.status);`;
+
+const response = `{
+  "scan_id": "4f1c2a7e-…",
+  "status": "done",
+  "result": {
+    "job_id": "4f1c2a7e-…",
+    "currency": "USD",
+    "transactions": [
+      { "date": "2026-01-03", "description": "Payroll deposit", "amount": "3200.00",
+        "type": "credit", "category": "Income", "balance": "4810.22" },
+      { "date": "2026-01-05", "description": "Rent", "amount": "1450.00",
+        "type": "debit", "category": "Housing", "balance": "3360.22" }
+    ],
+    "summary_by_category": [{ "category": "Housing", "total": 1450.0 }],
+    "reconciliation": { "status": "reconciled", "opening_balance": 1610.22, "closing_balance": 3360.22 },
+    "pages_charged": 2,
+    "pages_remaining": 148
+  }
+}`;
+
+const claudeCode = `claude mcp add --transport http bank-statement-scanner ${MCP_URL} \\
+  --header "Authorization: Bearer bsk_live_…"`;
+
+const mcpJson = `{
+  "mcpServers": {
+    "bank-statement-scanner": {
+      "type": "http",
+      "url": "${MCP_URL}",
+      "headers": { "Authorization": "Bearer bsk_live_…" }
+    }
+  }
+}`;
+
+const endpoints = [
+  { m: 'POST', p: '/v1/scans', d: 'Scan an uploaded PDF (multipart field file). Options: mode (fast, balanced, accurate), pdf_password, incognito. Add ?wait=60 to get the result in the same call.' },
+  { m: 'POST', p: '/v1/scans/json', d: 'Same, with JSON: {"url": "…"} (direct, Google Drive or Dropbox link) or {"file_base64": "…"}.' },
+  { m: 'GET', p: '/v1/scans/{scan_id}', d: 'Status (running, done, error) and, when done, the result. ?wait=30 waits for a running scan.' },
+  { m: 'GET', p: '/v1/scans/{scan_id}/export', d: 'Download as format=csv, xlsx, quickbooks or xero.' },
+  { m: 'GET', p: '/v1/usage', d: 'Pages left, by bucket, and a top-up link.' },
+];
+
+const tools = [
+  { n: 'scan_bank_statement', d: 'Scan a PDF from a link or base64. Returns transactions, categories and the balance check.' },
+  { n: 'get_scan', d: 'Fetch a scan that was still running.' },
+  { n: 'export_scan', d: 'Get the scan as CSV, QuickBooks or Xero text (or Excel as base64).' },
+  { n: 'get_balance', d: 'Pages left on the account.' },
+];
+
+const errors = [
+  { c: '401', d: 'Missing, invalid or revoked API key.' },
+  { c: '402', d: 'Not enough pages. The body has pages_required, pages_remaining and a top_up_url to give your user.' },
+  { c: '410', d: 'The scan’s data is gone (incognito scan past its 10 minutes, or deleted).' },
+  { c: '422', d: 'The PDF couldn’t be read: password needed (code PDF_PASSWORD_REQUIRED), wrong password, too many pages (300 max) or no text.' },
+  { c: '429', d: 'Rate limit: 30 scans and 300 reads a minute per key.' },
+];
+
+const faqs = [
+  { q: 'How much does the bank statement API cost?', a: API_PRICING_SUMMARY },
+  { q: 'Is there a free tier for the API?', a: `Yes. Every account gets ${FREE_SIGNUP_PAGES} pages free, no card, and they work through the API and MCP server too.` },
+  { q: 'Which AI agents can use the MCP server?', a: 'Any client that supports remote MCP servers over Streamable HTTP with a header: Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, and agents built with the OpenAI Agents SDK, LangChain or the Claude Agent SDK.' },
+  { q: 'Do API scans get saved?', a: 'Yes, like web scans, so you can re-read a scan later by its id and see it in your dashboard. Send incognito=true to keep the result only for 10 minutes and save nothing.' },
+  { q: 'What does a scan return?', a: 'Every transaction with date, description, amount, type (credit or debit), category and running balance, a total per category, the statement currency, and a reconciliation that checks the rows against the statement’s printed opening and closing balances.' },
+  { q: 'Can I send a retry safely?', a: 'Yes. Send an Idempotency-Key header with each new scan. A retry with the same key returns the first scan and is never charged twice.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: 'Bank Statement Scanner API and MCP server',
+    url: canonical(PATH),
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: canonical('/') },
+    { '@type': 'ListItem', position: 2, name: 'Developers', item: canonical(PATH) },
+  ] },
+];
+---
+
+<Base
+  title="Bank Statement API and MCP Server for AI Agents"
+  description="Convert bank statement PDFs to JSON transactions from your code or AI agent. REST API and remote MCP server for Claude, Cursor and ChatGPT. 25 pages free."
+  path={PATH}
+  jsonLd={jsonLd}
+>
+  <section class="container dev-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Developers</nav>
+    <p class="eyebrow">API · MCP server</p>
+    <h1>Bank statements to JSON, <span class="hl">for your code and your agents</span></h1>
+    <p class="lede">
+      Send a statement PDF, get back every transaction, categorized and checked against the statement’s own balances.
+      Call the REST API from a script, or connect the MCP server so Claude, Cursor or your own agent can scan statements by itself.
+    </p>
+    <div class="actions">
+      <a class="ink-btn" href={API_KEYS_URL} data-cta="dev_get_key">Get an API key</a>
+      <a class="line-btn" href={OPENAPI_URL} data-cta="dev_openapi">OpenAPI spec</a>
+    </div>
+    <p class="note">{FREE_SIGNUP_PAGES} pages free · No credit card · Same pages as the web app</p>
+  </section>
+
+  <section class="container block" aria-labelledby="start-h">
+    <h2 id="start-h">Quickstart</h2>
+    <ol class="steps" role="list">
+      <li class="sheet step"><span class="step-n">1</span><h3>Create a key</h3><p>Sign in, open <a href={API_KEYS_URL}>Settings → API keys</a>, and create one. Copy it right away: it’s shown once.</p></li>
+      <li class="sheet step"><span class="step-n">2</span><h3>Send a PDF</h3><p>POST the file, a link, or base64. Add <code>?wait=60</code> and most statements come back in the same call.</p></li>
+      <li class="sheet step"><span class="step-n">3</span><h3>Use the rows</h3><p>Read the JSON, or download CSV, Excel, QuickBooks or Xero files for the same scan.</p></li>
+    </ol>
+    <h3 class="sub">Upload a file</h3>
+    <pre><code>{curlUpload}</code></pre>
+    <h3 class="sub">Or send a link</h3>
+    <pre><code>{curlUrl}</code></pre>
+    <h3 class="sub">Python</h3>
+    <pre><code>{python}</code></pre>
+    <h3 class="sub">JavaScript (Node 18+)</h3>
+    <pre><code>{js}</code></pre>
+    <h3 class="sub">Response</h3>
+    <pre><code>{response}</code></pre>
+  </section>
+
+  <section class="container block" aria-labelledby="mcp-h" id="mcp">
+    <h2 id="mcp-h">MCP server for AI agents</h2>
+    <p class="para">
+      Remote MCP server over Streamable HTTP at <code>{MCP_URL}</code>. Authenticate with the same API key.
+      Your agent can then say “convert these statements and give me a QuickBooks file” and do it on its own.
+    </p>
+    <h3 class="sub">Claude Code</h3>
+    <pre><code>{claudeCode}</code></pre>
+    <h3 class="sub">Cursor, Claude Desktop, VS Code and other clients</h3>
+    <pre><code>{mcpJson}</code></pre>
+    <div class="grid">
+      {tools.map((t) => (<article class="card"><h3><code>{t.n}</code></h3><p>{t.d}</p></article>))}
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="ref-h">
+    <h2 id="ref-h">Endpoints</h2>
+    <p class="para">Base URL <code>{API_BASE_URL}</code>. Every request needs <code>Authorization: Bearer &lt;API key&gt;</code>. Full schema in the <a href={OPENAPI_URL}>OpenAPI spec</a>.</p>
+    <div class="sheet ref">
+      {endpoints.map((e) => (
+        <div class="ref-row"><span class={`verb verb-${e.m.toLowerCase()}`}>{e.m}</span><code>{e.p}</code><p>{e.d}</p></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="price-h">
+    <h2 id="price-h">Pricing</h2>
+    <p class="para">{API_PRICING_SUMMARY} When pages run out the API answers <code>402</code> with a <code>top_up_url</code>, so your agent can hand the link to you instead of failing silently. See <a href="/#pricing">pricing</a>.</p>
+  </section>
+
+  <section class="container block" aria-labelledby="err-h">
+    <h2 id="err-h">Errors and limits</h2>
+    <div class="sheet ref">
+      {errors.map((e) => (<div class="ref-row"><span class="verb">{e.c}</span><p>{e.d}</p></div>))}
+    </div>
+    <p class="para">PDFs up to 300 pages. Send an <code>Idempotency-Key</code> header to retry a scan without being charged twice.</p>
+  </section>
+
+  <section class="container block" aria-labelledby="faq-h">
+    <h2 id="faq-h">API questions</h2>
+    <div class="sheet faq">
+      {faqs.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+    </div>
+  </section>
+
+  <section class="container block close">
+    <h2>Give your agent a bank statement reader.</h2>
+    <div class="actions">
+      <a class="ink-btn" href="/signup" data-cta="dev_close_signup">Create a free account</a>
+      <a class="line-btn" href="/bank-statement-api">What the API is for</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .dev-hero { max-width: 1040px; padding-block: 40px 16px; }
+  .crumbs { font-size: 14px; margin-bottom: 20px; color: var(--color-text-muted); }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+  h1 { font-size: clamp(32px, 5.5vw, 54px); line-height: 1.05; margin: 0; max-width: 20ch; }
+  .lede { font-size: 19px; color: var(--color-text-muted); max-width: 62ch; margin: 18px 0 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { font-size: 14px; color: var(--color-text-muted); margin-top: 12px; }
+  .block { max-width: 1040px; padding-block: 36px; }
+  .block > h2 { font-size: clamp(24px, 3.5vw, 32px); margin: 0 0 18px; }
+  .sub { font-size: 17px; margin: 26px 0 8px; }
+  .para { color: var(--color-text-muted); line-height: 1.65; max-width: 70ch; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .step { padding: 22px; }
+  .step-n { font-weight: 800; font-size: 28px; }
+  .step h3 { margin: 6px 0 8px; font-size: 19px; }
+  .step p { margin: 0; color: var(--color-text-muted); line-height: 1.6; }
+  pre { background: #16181d; color: #e9e9e4; padding: 16px 18px; border-radius: 8px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; margin: 0; }
+  pre code { background: none; padding: 0; color: inherit; }
+  :not(pre) > code { background: var(--color-primary-subtle, #f1f1ee); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; word-break: break-word; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 20px; }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .card p { margin: 0; color: var(--color-text-muted); line-height: 1.55; font-size: 15px; }
+  .ref { padding: 6px 20px; }
+  .ref-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--color-border); align-items: baseline; }
+  .ref-row:last-child { border-bottom: none; }
+  .ref-row p { grid-column: 2; margin: 0; color: var(--color-text-muted); line-height: 1.55; }
+  .ref-row > code { grid-column: 2; grid-row: 1; }
+  .ref-row:not(:has(> code)) p { grid-row: 1; }
+  .verb { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; grid-row: 1; }
+  .verb-post { color: #1f7a3d; }
+  .verb-get { color: #1d4fa8; }
+  .faq { padding: 8px 22px; }
+  .faq details { border-bottom: 1px solid var(--color-border); padding: 14px 0; }
+  .faq details:last-child { border-bottom: none; }
+  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq p { color: var(--color-text-muted); line-height: 1.6; margin: 10px 0 0; }
+  .close { text-align: center; }
+  .close .actions { justify-content: center; }
+</style>

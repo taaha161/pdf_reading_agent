@@ -1,0 +1,126 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_NAME, FREE_SIGNUP_PAGES, PLAN_PRICE, PLAN_PAGES, API_KEYS_URL, API_PRICING_SUMMARY, canonical, WEBSITE_ID, APP_ID } from '../consts';
+
+const PATH = '/bank-statement-api';
+
+const features = [
+  { title: 'JSON you can trust', body: 'Every transaction with date, description, amount, credit or debit, category and running balance. Each scan is checked against the statement’s printed opening and closing balances, and tells you when the rows don’t add up.' },
+  { title: 'Built for AI agents', body: 'A remote MCP server lets Claude, Cursor and agents you build scan statements by themselves. Out of pages? The agent gets a top-up link to hand you, not a cryptic failure.' },
+  { title: 'Any statement PDF', body: 'Digital, scanned (OCR) and password-protected PDFs from US banks and card issuers, up to 300 pages each. Send the file, a link, or base64.' },
+  { title: 'Accounting-ready exports', body: 'Ask for the same scan as CSV, Excel, a QuickBooks Online CSV or a Xero CSV. No reformatting in between.' },
+  { title: 'Simple per-page price', body: `The same pages as the web app: $${PLAN_PRICE} a month for ${PLAN_PAGES} pages, page packs that never expire, ${FREE_SIGNUP_PAGES} pages free to start. No API tier, no setup fee.` },
+  { title: 'Safe to retry', body: 'Idempotency keys stop double charges on retries. Incognito scans keep the result for 10 minutes and save nothing.' },
+];
+
+const uses = [
+  { title: 'Bookkeeping automations', body: 'Drop client statements into a folder; your script or agent converts them and produces a QuickBooks or Xero file.' },
+  { title: 'Lending and underwriting', body: 'Pull months of transactions and a balance check into your loan file without retyping.' },
+  { title: 'Tax prep pipelines', body: 'Turn a year of statements into categorized rows ready for review.' },
+  { title: 'Personal finance agents', body: 'Let an AI assistant read your statements and answer questions about your spending.' },
+];
+
+const faqs = [
+  { q: 'Is there a bank statement API with a free tier?', a: `Yes. Create a free account to get ${FREE_SIGNUP_PAGES} pages, no credit card, and use them through the API or MCP server.` },
+  { q: 'How is the API priced?', a: API_PRICING_SUMMARY },
+  { q: 'What formats does the API return?', a: 'JSON by default. The same scan downloads as CSV, Excel (XLSX), QuickBooks Online CSV or Xero CSV.' },
+  { q: 'Can Claude or other AI agents use it?', a: 'Yes. Connect the MCP server in Claude Code, Claude Desktop, Cursor or any agent framework that supports remote MCP servers, and the agent can scan statements on its own.' },
+  { q: 'Does it work with scanned statements?', a: 'Yes. Scanned and photographed PDFs are read with OCR. Use mode=accurate for poor scans; it uses 2 pages per PDF page.' },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Bank statement API',
+    url: canonical(PATH),
+    isPartOf: { '@type': 'WebSite', '@id': WEBSITE_ID, name: SITE_NAME, url: canonical('/') },
+    about: { '@id': APP_ID },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: canonical('/') },
+    { '@type': 'ListItem', position: 2, name: 'Bank statement API', item: canonical(PATH) },
+  ] },
+];
+---
+
+<Base
+  title="Bank Statement API: PDF to JSON Transactions"
+  description="Bank statement parsing API and MCP server. Convert statement PDFs to categorized JSON transactions, checked against the statement's balances. 25 pages free."
+  path={PATH}
+  jsonLd={jsonLd}
+>
+  <section class="container api-hero">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Bank statement API</nav>
+    <p class="eyebrow">Bank statement API</p>
+    <h1>Parse bank statement PDFs <span class="hl">with one API call</span></h1>
+    <p class="lede">
+      Send a statement, get clean JSON transactions back, categorized and checked against the statement’s own balances.
+      Use it from your code or give it to your AI agent through MCP.
+    </p>
+    <div class="actions">
+      <a class="ink-btn" href={API_KEYS_URL} data-cta="api_get_key">Get a free API key</a>
+      <a class="line-btn" href="/developers" data-cta="api_docs">Read the docs</a>
+    </div>
+    <p class="note">{FREE_SIGNUP_PAGES} pages free · No credit card</p>
+  </section>
+
+  <section class="container block" aria-labelledby="feat-h">
+    <h2 id="feat-h">What you get</h2>
+    <div class="grid">
+      {features.map((f) => (<article class="card"><h3>{f.title}</h3><p>{f.body}</p></article>))}
+    </div>
+  </section>
+
+  <section class="container block" aria-labelledby="use-h">
+    <h2 id="use-h">What people build with it</h2>
+    <div class="grid">
+      {uses.map((u) => (<article class="card"><h3>{u.title}</h3><p>{u.body}</p></article>))}
+    </div>
+    <p class="more">Prefer no code? The same engine runs the <a href="/bank-statement-to-excel">Excel converter</a> and <a href="/bulk-bank-statement-converter">bulk upload</a>.</p>
+  </section>
+
+  <section class="container block" aria-labelledby="faq-h">
+    <h2 id="faq-h">Bank statement API questions</h2>
+    <div class="sheet faq">
+      {faqs.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+    </div>
+  </section>
+
+  <section class="container block close">
+    <h2>Stop retyping statements in your pipeline.</h2>
+    <div class="actions">
+      <a class="ink-btn" href="/signup" data-cta="api_close_signup">Create a free account</a>
+      <a class="line-btn" href="/developers#mcp">Connect the MCP server</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .api-hero { max-width: 1040px; padding-block: 40px 16px; }
+  .crumbs { font-size: 14px; margin-bottom: 20px; color: var(--color-text-muted); }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.14em; font-size: 13px; font-weight: 600; margin: 0 0 10px; }
+  h1 { font-size: clamp(32px, 5.5vw, 54px); line-height: 1.05; margin: 0; max-width: 18ch; }
+  .lede { font-size: 19px; color: var(--color-text-muted); max-width: 60ch; margin: 18px 0 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { font-size: 14px; color: var(--color-text-muted); margin-top: 12px; }
+  .block { max-width: 1040px; padding-block: 36px; }
+  .block > h2 { font-size: clamp(24px, 3.5vw, 32px); margin: 0 0 18px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--color-text-muted); line-height: 1.6; font-size: 15px; }
+  .more { margin-top: 20px; color: var(--color-text-muted); }
+  .faq { padding: 8px 22px; }
+  .faq details { border-bottom: 1px solid var(--color-border); padding: 14px 0; }
+  .faq details:last-child { border-bottom: none; }
+  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq p { margin: 10px 0 0; color: var(--color-text-muted); line-height: 1.6; }
+  .close { text-align: center; padding-bottom: 64px; }
+  .close .actions { justify-content: center; }
+</style>

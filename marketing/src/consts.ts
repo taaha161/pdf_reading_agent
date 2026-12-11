@@ -95,3 +95,15 @@ export const FOUNDER_NAME = AUTHOR.name;
 
 /** Hero product video. Leave src empty to show the static demo only. */
 export const HERO_VIDEO = { src: '', poster: '' };
+
+/**
+ * Public API + MCP server for AI agents (backend/api_v1.py, backend/mcp_server.py).
+ * Override with PUBLIC_API_BASE_URL once a custom api. subdomain points at the backend.
+ */
+export const API_BASE_URL = (import.meta.env.PUBLIC_API_BASE_URL || 'https://pdf-reading-agent.onrender.com').replace(/\/$/, '');
+export const MCP_URL = `${API_BASE_URL}/mcp`;
+export const OPENAPI_URL = `${API_BASE_URL}/v1/openapi.json`;
+export const API_KEYS_URL = 'https://app.bankstatementscanner.com/settings#api-keys';
+export const API_PRICING_SUMMARY =
+  `The API and MCP server use the same pages as the web app: 1 page per PDF page (${ACCURATE_MULTIPLIER} in accurate mode). ` +
+  `Every account gets ${FREE_SIGNUP_PAGES} pages free to try it, then $${PLAN_PRICE} a month for ${PLAN_PAGES} pages or ${BULK_PACK_TEXT} once.`;

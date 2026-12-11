@@ -42,7 +42,8 @@ const US = {
   price: '$10/month for 150 pages; subscriber page packs from $2',
   perStatement: 'Per page: 150 pages on the $10 plan, then subscriber packs of 10 for $2, 30 for $5, or 100 for $10, or 450 pages for $49.99 without a plan; pack pages never expire (accurate mode uses 2 pages per page)',
   free: '25 pages free, plus 10 without an account; no card',
-  exports: 'CSV, Excel (XLSX), QuickBooks Online CSV, Xero CSV',
+  exports: 'CSV, Excel (XLSX), QuickBooks Online CSV, Xero CSV, JSON via API',
+  api: 'REST API and MCP server for AI agents, same per-page price',
   scanned: 'Yes, with an accurate mode for poor scans',
   balance: 'Automatic on every statement: rows checked against its printed balances and summary, with the rows to look at when they don’t add up',
   data: 'PDF deleted as soon as the scan ends; saved rows encrypted at rest in the US; incognito mode saves nothing; no training on your data',
@@ -82,7 +83,7 @@ export const competitors: Competitor[] = [
       { label: 'Free use', us: US.free, them: 'No free plan' },
       { label: 'Export formats', us: US.exports, them: 'CSV, Excel, OFX, QFX, QBO, QIF, JSON' },
       { label: 'Scanned statements', us: US.scanned, them: 'Yes, counted by page with a daily cap (30 pages/day on Starter)' },
-      { label: 'Teams and API', us: 'Single user', them: 'Business plan adds 5 seats, a team workspace, and API access' },
+      { label: 'Teams and API', us: 'Single user; REST API and MCP server', them: 'Business plan adds 5 seats, a team workspace, and API access' },
       { label: 'Data', us: US.data, them: 'Files encrypted in transit and at rest, discarded after conversion' },
     ],
     tableNote: 'BankConvert prices are from its pricing page in USD and may have changed.',
@@ -97,7 +98,7 @@ export const competitors: Competitor[] = [
     ],
     fit: {
       us: ['You convert statements occasionally', 'You want to try it free first', 'CSV or Excel is all you need', 'You want an incognito mode that saves nothing'],
-      them: ['You need QBO, OFX, QFX, or QIF files', 'You convert hundreds of statements every month', 'Your team needs shared seats or an API', 'You want month-to-month plans with high limits'],
+      them: ['You need QBO, OFX, QFX, or QIF files', 'You convert hundreds of statements every month', 'Your team needs shared seats', 'You want month-to-month plans with high limits'],
     },
     faqs: [
       { q: 'Does BankConvert have a free plan?', a: 'Its pricing page says there is no free plan. Bank Statement Scanner gives you 25 pages free, with no card.' },
@@ -126,7 +127,7 @@ export const competitors: Competitor[] = [
       { label: 'Free use', us: US.free, them: '10 pages a month (max 5 a day), no card' },
       { label: 'Export formats', us: US.exports, them: 'CSV, Excel, QBO, Xero, JSON via API' },
       { label: 'Balance check', us: `${US.balance}; saved months linked so a missing one shows as a gap`, them: 'Chains statements balance to balance, so a missing month shows as a gap' },
-      { label: 'Integrations', us: 'None', them: 'API, MCP server, and use inside ChatGPT or Claude' },
+      { label: 'Integrations', us: US.api, them: 'API, MCP server, and use inside ChatGPT or Claude' },
       { label: 'Data', us: US.data, them: 'Encrypted in transit and at rest; GDPR compliant; data not sold' },
     ],
     tableNote: 'Bankstatemently doesn’t show plan prices in its page text; check its pricing page for current amounts.',
@@ -135,13 +136,13 @@ export const competitors: Competitor[] = [
         heading: 'Pages vs statements',
         paras: [
           'A busy business account can run 10 to 20 pages a month. On a page plan, a year of statements for one account can use a few hundred pages. On Bank Statement Scanner, $10 covers 150 pages a month, and a pack from $2 tops up a busy month without changing plans.',
-          'If your statements are short and you need .QBO files or an API, Bankstatemently’s page plans may suit you better.',
+          'If your statements are short and you need .QBO files, Bankstatemently’s page plans may suit you better.',
         ],
       },
     ],
     fit: {
       us: ['You want a low monthly price', 'You need CSV, Excel, QuickBooks Online or Xero files', 'You want extra pages that never expire', 'You want an incognito mode that saves nothing'],
-      them: ['You need .QBO files for QuickBooks Desktop', 'You want a free tier that renews every month', 'You want an API or MCP integration', 'You convert hundreds of pages every month'],
+      them: ['You need .QBO files for QuickBooks Desktop', 'You want a free tier that renews every month', 'You want it as an app inside ChatGPT or Claude', 'You convert hundreds of pages every month'],
     },
     faqs: [
       { q: 'Is Bankstatemently free?', a: 'It has a free tier of 10 pages a month, up to 5 a day. Bank Statement Scanner gives you 25 pages free, plus 10 without an account.' },
@@ -190,7 +191,7 @@ export const competitors: Competitor[] = [
     ],
     fit: {
       us: ['You want to start today without a sales call', 'You convert a few statements a month', 'You want each statement checked against its summary, in the browser', 'You don’t want to install software'],
-      them: ['You need QBO, QFX, or QIF files', 'You need SOC 2 Type II from vendors', 'You want desktop software that runs offline', 'You process statements at volume and want an API'],
+      them: ['You need QBO, QFX, or QIF files', 'You need SOC 2 Type II from vendors', 'You want desktop software that runs offline', 'You process thousands of statements a month'],
     },
     faqs: [
       { q: 'How much does MoneyThumb cost?', a: 'Its platform plans start at $599.95 a year. Desktop license prices aren’t listed on the same page.' },
@@ -220,7 +221,7 @@ export const competitors: Competitor[] = [
       { label: 'Export formats', us: US.exports, them: 'Excel, CSV, JSON, ZIP' },
       { label: 'Categorization', us: 'Included on every statement', them: 'Business plan and up' },
       { label: 'Teams', us: 'Single user', them: 'Multi-seat, shared workspaces, and client portals on higher plans' },
-      { label: 'Integrations', us: 'None', them: 'Google Sheets and Excel add-ins; QuickBooks and Xero listed' },
+      { label: 'Integrations', us: US.api, them: 'Google Sheets and Excel add-ins; QuickBooks and Xero listed' },
       { label: 'Data', us: US.data, them: 'Encrypted in transit and at rest; no retention period stated' },
     ],
     tableNote: 'Rocket Statements prices are from its homepage in USD and may have changed.',
@@ -356,7 +357,7 @@ export const competitors: Competitor[] = [
       { label: 'Output', us: 'One row per transaction with credit/debit and category', them: 'The PDF’s tables' },
       { label: 'Export formats', us: US.exports, them: 'XLSX, CSV, XML, HTML' },
       { label: 'Scanned statements', us: US.scanned, them: 'Not stated on its pricing page' },
-      { label: 'API', us: 'No', them: 'Included with every plan' },
+      { label: 'API', us: US.api, them: 'Included with every plan' },
     ],
     tableNote: 'PDFTables prices are from its pricing page in USD and may have changed.',
     sections: [
@@ -370,7 +371,7 @@ export const competitors: Competitor[] = [
     ],
     fit: {
       us: ['You want transactions, not raw tables', 'Your statements are scanned', 'You don’t want to prepay', 'You want categories'],
-      them: ['You need an API', 'You convert many kinds of PDF tables', 'You’ll write your own cleanup', 'You convert thousands of pages'],
+      them: ['You need XML or HTML output', 'You convert many kinds of PDF tables', 'You’ll write your own cleanup', 'You convert thousands of pages'],
     },
     faqs: [
       { q: 'Do PDFTables credits expire?', a: 'Yes, one year after purchase, per its pricing page.' },
@@ -447,7 +448,7 @@ export const competitors: Competitor[] = [
       { label: 'How you pay', us: US.perStatement, them: 'Per workflow block run: $0.02 simple, $0.10 standard AI, $0.30 complex AI' },
       { label: 'Setup', us: US.setup, them: 'Build or pick a workflow' },
       { label: 'Export formats', us: US.exports, them: 'Excel, CSV, JSON, API' },
-      { label: 'Integrations', us: 'None', them: 'API, email, cloud storage; ERP connectors on higher plans' },
+      { label: 'Integrations', us: US.api, them: 'API, email, cloud storage; ERP connectors on higher plans' },
       { label: 'Security', us: US.data, them: 'SOC 2, HIPAA, GDPR' },
     ],
     tableNote: 'Nanonets prices are from its pricing page in USD and may have changed.',
@@ -538,7 +539,7 @@ export const competitors: Competitor[] = [
       { label: 'How you pay', us: US.perStatement, them: 'Credits per page; AI and GPT engines use more credits per page than templates' },
       { label: 'Setup', us: US.setup, them: 'Choose an engine and set up a mailbox or parser' },
       { label: 'Export formats', us: US.exports, them: 'Excel, CSV, JSON, Google Sheets, webhooks, API' },
-      { label: 'Integrations', us: 'None', them: 'Zapier, Make, Pabbly Connect, n8n, Integrately' },
+      { label: 'Integrations', us: US.api, them: 'Zapier, Make, Pabbly Connect, n8n, Integrately' },
       { label: 'Data retention', us: 'Incognito mode stores no transaction data', them: '30 days on Free, 90 on Starter and Growth, 180 on Business' },
     ],
     tableNote: 'Parsio’s pricing page shows more than one monthly price for some plans; check it for current amounts.',
@@ -552,7 +553,7 @@ export const competitors: Competitor[] = [
     ],
     fit: {
       us: ['You want statements in a spreadsheet, nothing more', 'You want to try 25 pages free', 'You want categories added', 'You want nothing stored'],
-      them: ['You’re building automations in Zapier or Make', 'You parse emails and other documents', 'You want a permanent free tier', 'You need webhooks or an API'],
+      them: ['You’re building automations in Zapier or Make', 'You parse emails and other documents', 'You want a permanent free tier', 'You need webhooks'],
     },
     faqs: [
       { q: 'Does Parsio support bank statements?', a: 'Yes, bank statements are a listed document type for its AI parser.' },
@@ -771,7 +772,7 @@ export const competitors: Competitor[] = [
       { label: 'Setup', us: US.setup, them: 'Setup fee on top of the subscription, depending on document complexity' },
       { label: 'Free use', us: US.free, them: '14-day trial with up to 1,000 pages' },
       { label: 'Export formats', us: US.exports, them: 'JSON via API and webhook, Excel, CSV' },
-      { label: 'Integrations', us: 'None', them: 'API and webhooks on every plan; Salesforce, Google Sheets, cloud storage and more' },
+      { label: 'Integrations', us: US.api, them: 'API and webhooks on every plan; Salesforce, Google Sheets, cloud storage and more' },
       { label: 'Security', us: US.data, them: 'SOC 2 Type 2, ISO 27001, HIPAA, GDPR' },
       { label: 'Cancellation', us: 'Cancel anytime', them: '30 days’ notice to support' },
     ],
@@ -822,7 +823,7 @@ export const competitors: Competitor[] = [
       { label: 'Free use', us: US.free, them: 'Basic plan: 5 credits a month, no card; a 2-page preview without an account' },
       { label: 'Export formats', us: US.exports, them: 'Excel, CSV, OFX' },
       { label: 'Scanned PDFs', us: US.scanned, them: 'Digital and scanned PDFs; “AI OCR” listed on Pro and Business' },
-      { label: 'API', us: 'None', them: 'REST API on Pro and Business' },
+      { label: 'API', us: US.api, them: 'REST API on Pro and Business' },
       { label: 'Data', us: US.data, them: 'Source files not stored; you set how long extracted data is kept' },
     ],
     tableNote: 'BankStatementLab prices are from its English pricing page in USD; its French page lists euro prices. They may have changed.',
@@ -848,7 +849,7 @@ export const competitors: Competitor[] = [
     ],
     fit: {
       us: ['You want 150 pages a month for $10 to clear a backlog', 'Your volume swings from month to month', 'You want every statement checked against its balances', 'You need CSV or Excel'],
-      them: ['You need OFX files', 'You want API access', 'You convert about 50 pages a month on a tight budget', 'You want merge and cash-flow reports built in'],
+      them: ['You need OFX files', 'You convert about 50 pages a month on a tight budget', 'You want merge and cash-flow reports built in'],
     },
     faqs: [
       { q: 'How much does BankStatementLab cost?', a: 'Its English pricing page lists Starter at $9 a month for 50 credits, Pro at $29 for 400, and Business at $59 for 1,000, with a discount for yearly billing. One credit converts one page.' },
@@ -884,7 +885,7 @@ export const competitors: Competitor[] = [
       { label: 'Export formats', us: US.exports, them: 'Excel (XLS) named on its homepage' },
       { label: 'Scanned PDFs', us: US.scanned, them: 'Not stated on the pages we checked' },
       { label: 'Balance check', us: US.balance, them: 'Not stated; it asks you to email files that don’t convert as expected' },
-      { label: 'API', us: 'None', them: 'API docs linked from its site' },
+      { label: 'API', us: US.api, them: 'API docs linked from its site' },
       { label: 'Data', us: US.data, them: 'Uploaded documents kept on its servers for 24 hours, then deleted' },
     ],
     tableNote: 'Prices are from its subscribe page in USD (monthly plan view). They may have changed.',
@@ -910,7 +911,7 @@ export const competitors: Competitor[] = [
     ],
     fit: {
       us: ['You convert up to a few hundred pages a month', 'You want proof every statement adds up', 'You import into QuickBooks Online or Xero', 'You want the PDF gone as soon as it’s read'],
-      them: ['You convert thousands of pages a month', 'You need an API', 'You only ever convert a page or two a day for free'],
+      them: ['You convert thousands of pages a month', 'You only ever convert a page or two a day for free'],
     },
     faqs: [
       { q: 'How much does BankStatementConverter.com cost?', a: 'Its subscribe page lists Starter at $30 a month for 400 pages, Professional at $60 for 1,000 and Business at $99 for 4,000, with annual plans and an Enterprise option.' },
