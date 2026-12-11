@@ -1,7 +1,7 @@
 // /llms.txt: a plain-text map of the site for AI assistants and answer engines.
 // Generated at build time so new banks, comparisons, personas and posts are never missing.
 import { getCollection } from 'astro:content';
-import { SITE_URL, SITE_NAME, SUPPORT_EMAIL, LEGAL_ENTITY, PRICING_SUMMARY } from '../consts';
+import { SITE_URL, SITE_NAME, SUPPORT_EMAIL, LEGAL_ENTITY, PRICING_SUMMARY, API_BASE_URL, MCP_URL, OPENAPI_URL, API_PRICING_SUMMARY } from '../consts';
 import { PERSONAS } from '../personas';
 import { comparePages } from '../comparePages';
 
@@ -24,6 +24,7 @@ export async function GET() {
     '- QuickBooks and Xero: one-click import-ready CSVs for QuickBooks Online (Date, Description, Amount) and Xero (Date, Amount, Payee, Description, Reference), with signed amounts and every date rewritten to one full format (MM/DD/YYYY or DD/MM/YYYY). Also available for a whole bulk batch as one file. Guides: /bank-statement-to-quickbooks, /bank-statement-to-xero.',
     '- Checks: running balances and the summary box (opening balance, total in, total out, closing balance) are checked against the extracted rows. Statements that print no balances are shown as "can\'t check".',
     '- Bulk upload: signed-in users can upload up to 50 statement PDFs at once and download one combined Excel workbook (an "All statements" sheet with a Statement column, plus a sheet per statement) or one combined CSV. Same per-page price as single uploads.',
+    `- API and MCP server for AI agents: REST API at ${API_BASE_URL}/v1 (POST /v1/scans with a PDF file, link or base64; GET /v1/scans/{id} returns JSON transactions, categories and the balance check; GET /v1/scans/{id}/export for CSV/Excel/QuickBooks/Xero). OpenAPI: ${OPENAPI_URL}. Remote MCP server (Streamable HTTP) at ${MCP_URL} with tools scan_bank_statement, get_scan, export_scan, get_balance. Auth: Bearer API key from account settings. ${API_PRICING_SUMMARY} Docs: ${SITE_URL}/developers.`,
     '- Not offered: .QBO/OFX/QFX/IIF files (QuickBooks Desktop, Quicken), direct QuickBooks or Xero sync, book-to-bank ledger reconciliation.',
     `- Pricing: ${PRICING_SUMMARY}`,
     '- Privacy: uploads encrypted in transit; incognito mode converts without saving the data; saved statements can be deleted any time.',
@@ -40,6 +41,8 @@ export async function GET() {
     link('Bulk bank statement converter', '/bulk-bank-statement-converter', 'convert up to 50 statement PDFs at once into one combined workbook'),
     link('Bank statement PDF to QuickBooks', '/bank-statement-to-quickbooks', 'import-ready QuickBooks Online CSV (Date, Description, Amount) from a statement PDF'),
     link('Bank statement PDF to Xero', '/bank-statement-to-xero', 'import-ready Xero statement CSV (Date, Amount, Payee, Description, Reference) from a statement PDF'),
+    link('Developers: API and MCP server', '/developers', 'REST API and remote MCP server so scripts and AI agents (Claude, Cursor, ChatGPT agents) can convert statement PDFs to JSON'),
+    link('Bank statement API', '/bank-statement-api', 'bank statement PDF parsing API: JSON transactions, categories, balance check, per-page pricing'),
     link('Supported banks', '/convert', 'per-bank conversion guides'),
     link('Comparisons', '/compare', 'honest comparisons with other converters and tools'),
     link('Security', '/security', 'how financial data is handled'),
