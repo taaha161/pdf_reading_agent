@@ -693,6 +693,8 @@ class _ScanRequest:
     conversion_mode: str
     incognito: bool
     ip_hash: str | None
+    job_id: str | None = None  # API scans: fixed up front so the scan id is also the job id
+    source: str = "web"  # web | api | mcp, recorded in the usage log
 
 
 ProgressFn = Callable[..., None]
@@ -711,11 +713,15 @@ async def _prepare_scan(
     pdf_password: str | None,
     recaptcha_token: str | None,
     user_id: str | None,
+    skip_bot_check: bool = False,
 ) -> _ScanRequest:
     """Fast checks that must fail before a scan starts: bot check, trial/credits,
-    file validation and PDF decryption (so password errors return immediately)."""
-    # Bot check before any (paid) processing, for every scan — anonymous or not.
-    if not await verify_recaptcha(recaptcha_token, _client_ip(request)):
+    file validation and PDF decryption (so password errors return immediately).
+
+    skip_bot_check: only for API-key callers (an authenticated account pays for every page).
+    """
+    # Bot check before any (paid) processing, for every browser scan — anonymous or not.
+    if not skip_bot_check and not await verify_recaptcha(recaptcha_token, _client_ip(request)):
         raise HTTPException(
             status_code=403,
             detail={"detail": "reCAPTCHA verification failed. Please refresh and try again.", "code": RECAPTCHA_FAILED_CODE},
@@ -895,7 +901,7 @@ def _run_scan_inner(req: _ScanRequest, progress: ProgressFn) -> ProcessPdfRespon
     progress("finalizing")
     # Stored row shape: trial clients send it back for /api/email-spreadsheet (see _rows_from_trial_csv).
     csv_content = transactions_to_csv(transactions, ledger=True)
-    job_id = create_job_id()
+    job_id = req.job_id or create_job_id()
     summary = _summary_by_category(transactions)
     reconciliation = reconcile(transactions, statement_meta)
     is_trial = user_id is None
@@ -954,7 +960,7 @@ def _run_scan_inner(req: _ScanRequest, progress: ProgressFn) -> ProcessPdfRespon
         raise _insufficient_pages(req.cost_pages, pages_available(current))
     left = pages_available(billing)
     try:
-        insert_usage_log(user_id, job_id, req.cost_pages, left, req.conversion_mode)
+        insert_usage_log(user_id, job_id, req.cost_pages, left, req.conversion_mode, source=req.source)
     except Exception as e:
         logger.warning("insert_usage_log failed (continuing): %s", e)
     set_job(
@@ -1827,3 +1833,9 @@ async def stripe_webhook(request: Request):
     if not ok:
         raise HTTPException(400, msg)
     return {"received": True}
+
+
+# Public v1 API (API keys, for AI agents and scripts). Imported last: it uses helpers defined above.
+import api_v1  # noqa: E402
+
+app.include_router(api_v1.router)

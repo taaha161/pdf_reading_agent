@@ -60,8 +60,9 @@ def _purge_expired(now: float) -> None:
             del _scans[scan_id]
 
 
-def create_scan(user_id: str | None) -> Scan:
-    scan = Scan(id=uuid.uuid4().hex, user_id=user_id)
+def create_scan(user_id: str | None, scan_id: str | None = None) -> Scan:
+    """scan_id: pass the job id up front (API scans) so the saved job can be read back by the same id."""
+    scan = Scan(id=scan_id or uuid.uuid4().hex, user_id=user_id)
     with _lock:
         _purge_expired(time.monotonic())
         _scans[scan.id] = scan

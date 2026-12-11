@@ -712,15 +712,20 @@ def clear_subscription(user_id: str, subscription_id: str | None) -> None:
         )
 
 
-def insert_usage_log(user_id: str, job_id: str, pages: int, pages_after: int, conversion_mode: str) -> None:
-    """Append a row to billing_usage_log (pages charged; balance_after_cents holds pages left)."""
+def insert_usage_log(
+    user_id: str, job_id: str, pages: int, pages_after: int, conversion_mode: str, source: str = "web"
+) -> None:
+    """Append a row to billing_usage_log (pages charged; balance_after_cents holds pages left).
+
+    source: where the scan came from: web (the app), api (REST with an API key) or mcp.
+    """
     with _cursor() as cur:
         cur.execute(
             """
-            INSERT INTO billing_usage_log (user_id, job_id, amount_cents, balance_after_cents, conversion_mode, pages)
-            VALUES (%s, %s, 0, %s, %s, %s)
+            INSERT INTO billing_usage_log (user_id, job_id, amount_cents, balance_after_cents, conversion_mode, pages, source)
+            VALUES (%s, %s, 0, %s, %s, %s, %s)
             """,
-            (user_id, job_id, pages_after, conversion_mode, pages),
+            (user_id, job_id, pages_after, conversion_mode, pages, source),
         )
 
 
