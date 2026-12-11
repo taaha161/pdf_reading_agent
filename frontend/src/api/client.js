@@ -604,3 +604,22 @@ export async function submitReviewClaim(proof, platform = "g2") {
   }
   return res.json();
 }
+
+/** API keys (agents / scripts). Session auth only; the full key comes back from createApiKey once. */
+async function apiKeysRequest(path, method, body) {
+  const res = await fetch(`${API_BASE}/api/keys${path}`, {
+    method,
+    headers: { ...(body ? { "Content-Type": "application/json" } : {}), ...authHeaders() },
+    credentials: "include",
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  if (!res.ok) {
+    if (res.status === 429) throw new Error("Too many requests. Please try again later.");
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(typeof err.detail === "string" ? err.detail : "API key request failed");
+  }
+  return res.json();
+}
+export const listApiKeys = () => apiKeysRequest("", "GET");
+export const createApiKey = (name) => apiKeysRequest("", "POST", { name });
+export const revokeApiKey = (id) => apiKeysRequest(`/${encodeURIComponent(id)}`, "DELETE");

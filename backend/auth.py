@@ -7,11 +7,13 @@ JWKS is fetched with httpx to avoid SSL certificate issues on macOS.
 import logging
 import os
 import time
+from dataclasses import dataclass
 from typing import Annotated
 
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from services.api_keys import hash_key, is_api_key
 from services.monitoring import set_user as set_monitoring_user
 
 logger = logging.getLogger("pdf_processor_app.auth")
@@ -153,3 +155,45 @@ def get_current_claims(
     if not payload.get("sub"):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token payload")
     return payload
+
+
+@dataclass(frozen=True)
+class Caller:
+    """Who is calling: a signed-in user, via a browser session (JWT) or an API key."""
+    user_id: str
+    via_api_key: bool = False
+
+
+def _user_id_for_api_key(token: str) -> str:
+    from store import get_user_id_by_api_key_hash  # lazy: keep auth importable without DB config
+
+    try:
+        user_id = get_user_id_by_api_key_hash(hash_key(token))
+    except Exception as e:  # noqa: BLE001
+        logger.warning("API key lookup failed: %s", e)
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Auth unavailable.")
+    if not user_id:
+        logger.info("API key verify: unknown or revoked key -> 401")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or revoked API key.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    set_monitoring_user(str(user_id))
+    return str(user_id)
+
+
+def get_api_or_session_user(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_HTTP_BEARER)],
+) -> Caller:
+    """Accept either an API key (Bearer bsk_live_...) or a Supabase session JWT."""
+    if not credentials or not credentials.credentials:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing API key. Send Authorization: Bearer <your API key>.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    token = credentials.credentials
+    if is_api_key(token):
+        return Caller(user_id=_user_id_for_api_key(token), via_api_key=True)
+    return Caller(user_id=get_current_user(credentials), via_api_key=False)

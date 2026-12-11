@@ -11,6 +11,7 @@ import { ACCURATE_MULTIPLIER, BULK_PACK, FREE_SIGNUP_PAGES, PAGE_PACKS, PLAN_PAG
 import "./AccountSettingsPage.css";
 import "./AuthPage.css";
 import PasswordInput from "../components/PasswordInput";
+import ApiKeysSection from "../components/ApiKeysSection";
 
 const PASSWORD_MIN_LENGTH = 8;
 
@@ -475,6 +476,8 @@ export default function AccountSettingsPage() {
             </p>
           )}
         </section>
+
+        <ApiKeysSection />
 
         <section className="account-settings-section account-settings-danger">
           <h2 className="account-settings-section-title">Delete account</h2>
