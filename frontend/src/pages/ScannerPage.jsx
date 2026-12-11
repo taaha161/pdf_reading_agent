@@ -431,11 +431,13 @@ export default function ScannerPage() {
       showScanResult(data);
       // Keep the URL on the job being shown: signed-in jobs reopen at /scanner/:jobId;
       // guests can't open stored jobs, so drop a stale id instead.
+      // keepScroll: the URL change commits after the results (router transition), and
+      // ScrollToTop would otherwise cancel the smooth scroll down to them.
       if (isLoggedIn && data.job_id) {
         justScannedJobId.current = data.job_id;
-        navigate(`/scanner/${data.job_id}`);
+        navigate(`/scanner/${data.job_id}`, { state: { keepScroll: true } });
       } else if (routeJobId) {
-        navigate("/scanner", { replace: true });
+        navigate("/scanner", { replace: true, state: { keepScroll: true } });
       }
       applyUsage(data);
       refreshUsage();
@@ -572,6 +574,7 @@ export default function ScannerPage() {
     }
     takeHandedOffFile().then((file) => {
       if (file) handleUpload(file);
+      else setError("We couldn't open the statement you picked. Please choose the PDF again below.");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading]);

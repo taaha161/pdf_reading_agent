@@ -22,10 +22,13 @@ function open() {
 /** Store a file for a later scan. Resolves false if storage is unavailable. */
 export async function handOffFile(file) {
   try {
+    // Bytes, not the File handle (see recordToFile).
+    const data = await file.arrayBuffer();
+    if (!data.byteLength) return false;
     const db = await open();
     await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE, "readwrite");
-      tx.objectStore(STORE).put({ file, at: Date.now() }, KEY);
+      tx.objectStore(STORE).put({ data, name: file.name, type: file.type, at: Date.now() }, KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
@@ -46,8 +49,8 @@ export async function peekHandedOffFileName() {
       req.onerror = () => reject(req.error);
     });
     db.close();
-    if (!record?.file || Date.now() - (record.at || 0) > MAX_AGE_MS) return null;
-    return record.file.name || "statement.pdf";
+    if (!hasPayload(record) || Date.now() - (record.at || 0) > MAX_AGE_MS) return null;
+    return record.name || record.file?.name || "statement.pdf";
   } catch {
     return null;
   }
@@ -68,10 +71,25 @@ export async function takeHandedOffFile() {
       tx.onerror = () => reject(tx.error);
     });
     db.close();
-    if (!record?.file || Date.now() - (record.at || 0) > MAX_AGE_MS) return null;
-    const f = record.file;
-    return f instanceof File ? f : new File([f], f.name || "statement.pdf", { type: f.type || "application/pdf" });
+    if (!hasPayload(record) || Date.now() - (record.at || 0) > MAX_AGE_MS) return null;
+    return await recordToFile(record);
   } catch {
     return null;
   }
+}
+
+const hasPayload = (record) => !!(record?.data || record?.file);
+
+/**
+ * A fresh, readable File from a stored record. Records hold the bytes ({ data, name, type });
+ * older ones hold a File/Blob handle, which Safari can return unreadable after navigation, so
+ * its bytes are read here, and an unreadable or empty file gives null (the visitor re-picks it)
+ * instead of an upload with no file in it.
+ */
+async function recordToFile(record) {
+  const name = record.name || record.file?.name || "statement.pdf";
+  const type = record.type || record.file?.type || "application/pdf";
+  const data = record.data ?? (await record.file.arrayBuffer());
+  if (!data?.byteLength) return null;
+  return new File([data], name, { type });
 }

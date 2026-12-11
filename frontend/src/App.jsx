@@ -19,9 +19,12 @@ import SubscribePage from "./pages/SubscribePage";
 import WelcomePage from "./pages/WelcomePage";
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   useEffect(() => {
+    // Navigations that manage their own scroll (e.g. scanner results) opt out.
+    if (state?.keepScroll) return;
     window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   return null;
 }

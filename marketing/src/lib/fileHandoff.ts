@@ -18,10 +18,14 @@ function open(): Promise<IDBDatabase> {
 /** Store the file for the scanner page. Resolves false if storage is unavailable. */
 export async function handOffFile(file: File): Promise<boolean> {
   try {
+    // Store the bytes, not the File handle: some browsers (Safari) give back a File from
+    // IndexedDB that can't be read after navigation, and the upload then goes out without it.
+    const data = await file.arrayBuffer();
+    if (!data.byteLength) return false;
     const db = await open();
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put({ file, at: Date.now() }, KEY);
+      tx.objectStore(STORE).put({ data, name: file.name, type: file.type, at: Date.now() }, KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
