@@ -100,6 +100,8 @@ export async function startScan(file, options = {}) {
   }
   const mode = options.conversionMode && ["fast", "balanced", "accurate"].includes(options.conversionMode) ? options.conversionMode : "fast";
   form.append("conversion_mode", mode);
+  // "statement" (default) or a general document type (invoice, phone_bill, toll_record, ...).
+  if (options.docType && options.docType !== "statement") form.append("doc_type", options.docType);
   const recaptchaToken = await getRecaptchaToken("scan_pdf");
   if (recaptchaToken) form.append("recaptcha_token", recaptchaToken);
   const controller = new AbortController();
@@ -504,6 +506,59 @@ export async function exportStatements(statements, { format = "xlsx", includeCat
   const disposition = res.headers.get("Content-Disposition") || "";
   const fallback = format === "xlsx" ? "statements-combined.xlsx" : `statements-combined${format === "csv" ? "" : `-${format}`}.csv`;
   saveBlob(await res.blob(), /filename="([^"]+)"/.exec(disposition)?.[1] || fallback);
+}
+
+async function downloadError(res) {
+  if (res.status === 429) return new Error("Too many requests. Please try again in a minute.");
+  return new Error("Failed to download file");
+}
+
+/**
+ * Download a general document (fields + tables) as Excel, CSV (a zip when it has several tables) or JSON.
+ * @param {"xlsx"|"csv"|"json"} format
+ */
+export async function exportDocument(doc, format = "xlsx") {
+  const res = await fetch(`${API_BASE}/api/export/document`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ document: doc, format }),
+  });
+  if (!res.ok) throw await downloadError(res);
+  const disposition = res.headers.get("Content-Disposition") || "";
+  saveBlob(await res.blob(), /filename="([^"]+)"/.exec(disposition)?.[1] || `document.${format}`);
+}
+
+/**
+ * Several scanned documents in one file, led by a combined timeline of every dated row.
+ * @param {Array<{name: string, document: object}>} documents
+ * @param {"xlsx"|"csv"} format
+ */
+export async function exportDocuments(documents, format = "xlsx") {
+  const res = await fetch(`${API_BASE}/api/export/documents`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ documents, format }),
+  });
+  if (!res.ok) throw await downloadError(res);
+  const disposition = res.headers.get("Content-Disposition") || "";
+  saveBlob(await res.blob(), /filename="([^"]+)"/.exec(disposition)?.[1] || `documents-timeline.${format}`);
+}
+
+/** Save a general document's edited fields/tables for a stored job. Returns the job detail. */
+export async function updateJobDocument(jobId, doc) {
+  const res = await fetch(`${API_BASE}/api/jobs/${jobId}/document`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    credentials: "include",
+    body: JSON.stringify({ document: doc }),
+  });
+  if (!res.ok) {
+    if (res.status === 429) throw new Error("Too many requests. Please try again in a minute.");
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    const msg = Array.isArray(err.detail) ? err.detail.map((d) => d.msg || d).join(", ") : (err.detail || res.statusText);
+    throw new Error(msg);
+  }
+  return res.json();
 }
 
 /**

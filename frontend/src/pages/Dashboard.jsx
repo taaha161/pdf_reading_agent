@@ -7,6 +7,7 @@ import { useJobs } from "../contexts/JobsContext";
 import { deleteJobData, deleteJobsData } from "../api/client";
 import { peekHandedOffFileName, takeHandedOffFile } from "../lib/fileHandoff";
 import "./Dashboard.css";
+import { docTypeLabel, isDocument } from "../lib/docTypes";
 
 const RECON_MARKS = {
   reconciled: { mark: "✓", label: "Reconciles" },
@@ -25,8 +26,13 @@ function ReconciliationMark({ status }) {
   );
 }
 
-/** "Chase ••1234 · Mar 2026" when the statement's summary was read, else "USD statement". */
+/** "Chase ••1234 · Mar 2026" when the statement's summary was read, else "USD statement".
+ * General documents: "Phone records · Telstra bill Nov 2026". */
 function statementLabel(job) {
+  if (isDocument(job.doc_type)) {
+    const kind = docTypeLabel(job.doc_type, true);
+    return job.title ? `${kind} · ${job.title}` : kind;
+  }
   if (job.account_last4 && job.period_end) {
     const d = new Date(`${job.period_end}T00:00:00`);
     const when = Number.isNaN(d.getTime()) ? job.period_end : d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
@@ -357,7 +363,7 @@ export default function Dashboard() {
                                 <span className="dashboard-table-gone">Data deleted or not saved (incognito)</span>
                               )}
                             </td>
-                            <td className="dashboard-table-num">{job.transaction_count}</td>
+                            <td className="dashboard-table-num">{isDocument(job.doc_type) ? job.row_count : job.transaction_count}</td>
                             <td className="dashboard-table-actions">
                               {job.has_payload && (
                                 <>
