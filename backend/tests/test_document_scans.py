@@ -204,3 +204,18 @@ def test_bulk_documents_export():
             {"name": "bill.pdf", "document": PHONE}, {"name": "tolls.pdf", "document": TOLLS}], "format": "csv"})
     lines = r.text.strip().splitlines()
     assert lines[0] == "Date/time,Document,Section,Details" and len(lines) == 4
+
+
+def test_decode_document_handles_psycopg2_parsed_jsonb():
+    """psycopg2 hands back the JSONB string already parsed: the bare ciphertext, not JSON text."""
+    import json as _json
+
+    import store
+
+    doc = {"title": "Bill", "fields": [], "tables": []}
+    stored = store._encode_document(doc)          # JSON text written to the column
+    parsed_by_driver = _json.loads(stored)        # what psycopg2 returns on read
+    assert store._decode_document(parsed_by_driver) == doc
+    assert store._decode_document(stored) == doc
+    assert store._decode_document({"title": "x"}) == {"title": "x"}
+    assert store._decode_document(None) is None
