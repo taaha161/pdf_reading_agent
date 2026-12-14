@@ -166,22 +166,25 @@ def set_job(
     incognito: bool = False,
     conversion_mode: str | None = None,
     statement_meta: dict | None = None,
+    doc_type: str = "statement",
+    document: dict | None = None,
 ) -> None:
     """Insert job for user; if not incognito, also insert payload (transactions, raw_text, currency,
-    statement_meta: the printed summary box, see services.statement_meta)."""
+    statement_meta: the printed summary box, see services.statement_meta; document: the fields and
+    tables of a non-statement scan, see services.document_agent)."""
     with _cursor() as cur:
         cur.execute(
             """
-            INSERT INTO jobs (id, user_id, created_at, incognito, conversion_mode)
-            VALUES (%s, %s, NOW(), %s, %s)
+            INSERT INTO jobs (id, user_id, created_at, incognito, conversion_mode, doc_type)
+            VALUES (%s, %s, NOW(), %s, %s, %s)
             """,
-            (job_id, user_id, incognito, conversion_mode),
+            (job_id, user_id, incognito, conversion_mode, doc_type),
         )
         if not incognito:
             cur.execute(
                 """
-                INSERT INTO job_payloads (job_id, transactions, raw_text, currency, statement_meta)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO job_payloads (job_id, transactions, raw_text, currency, statement_meta, document)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """,
                 (
                     job_id,
@@ -189,8 +192,28 @@ def set_job(
                     encrypt_text(raw_text),
                     currency,
                     json.dumps(statement_meta) if statement_meta else None,
+                    _encode_document(document),
                 ),
             )
+
+
+def _encode_document(document: dict | None) -> str | None:
+    """Documents (diaries, call records...) are encrypted at rest like raw_text: a JSON string in the JSONB column."""
+    if not document:
+        return None
+    return json.dumps(encrypt_text(json.dumps(document)))
+
+
+def _decode_document(value: Any) -> dict | None:
+    value = _json_value(value)
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str) and value:
+        try:
+            return json.loads(decrypt_text(value) or "null")
+        except (ValueError, TypeError):
+            return None
+    return None
 
 
 def list_jobs(user_id: str, limit: int = 100) -> tuple[list[dict], dict[str, Any] | None]:
@@ -201,8 +224,8 @@ def list_jobs(user_id: str, limit: int = 100) -> tuple[list[dict], dict[str, Any
     with _cursor() as cur:
         cur.execute(
             """
-            SELECT j.id, j.created_at, j.conversion_mode, p.transactions, p.currency, p.statement_meta,
-                   (p.job_id IS NOT NULL) AS has_payload
+            SELECT j.id, j.created_at, j.conversion_mode, j.doc_type, p.transactions, p.currency, p.statement_meta,
+                   p.document, (p.job_id IS NOT NULL) AS has_payload
             FROM jobs j
             LEFT JOIN job_payloads p ON j.id = p.job_id
             WHERE j.user_id = %s
@@ -228,9 +251,13 @@ def list_jobs(user_id: str, limit: int = 100) -> tuple[list[dict], dict[str, Any
         total_expenses += exp
         for cat, val in by_cat.items():
             category_totals[cat] = category_totals.get(cat, 0) + val
+        document = _decode_document(row.get("document"))
         out.append({
             "id": row["id"],
             "created_at": row["created_at"].isoformat() if hasattr(row["created_at"], "isoformat") else str(row["created_at"]),
+            "doc_type": row.get("doc_type") or "statement",
+            "title": (document or {}).get("title") or None,
+            "row_count": sum(len(t.get("rows") or []) for t in (document or {}).get("tables") or []),
             "transaction_count": len(transactions),
             "currency": row["currency"],
             "has_payload": bool(row.get("has_payload")),
@@ -253,7 +280,7 @@ def get_job(job_id: str, user_id: str) -> dict | None:
     """Return job dict with transactions, csv_content (derived), raw_text, currency, and optional data_status; or None if not found or not owned by user."""
     with _cursor() as cur:
         cur.execute(
-            "SELECT id, user_id, created_at, incognito, conversion_mode FROM jobs WHERE id = %s AND user_id = %s",
+            "SELECT id, user_id, created_at, incognito, conversion_mode, doc_type FROM jobs WHERE id = %s AND user_id = %s",
             (job_id, user_id),
         )
         job_row = cur.fetchone()
@@ -261,7 +288,7 @@ def get_job(job_id: str, user_id: str) -> dict | None:
         return None
     with _cursor() as cur:
         cur.execute(
-            "SELECT transactions, raw_text, currency, statement_meta FROM job_payloads WHERE job_id = %s",
+            "SELECT transactions, raw_text, currency, statement_meta, document FROM job_payloads WHERE job_id = %s",
             (job_id,),
         )
         payload_row = cur.fetchone()
@@ -281,6 +308,8 @@ def get_job(job_id: str, user_id: str) -> dict | None:
             "currency": payload_row["currency"],
             "statement_meta": _json_value(payload_row.get("statement_meta")),
             "conversion_mode": job_row.get("conversion_mode"),
+            "doc_type": job_row.get("doc_type") or "statement",
+            "document": _decode_document(payload_row.get("document")),
         }
     # No payload: incognito or purged
     return {
@@ -291,6 +320,8 @@ def get_job(job_id: str, user_id: str) -> dict | None:
         "currency": None,
         "data_status": "incognito" if job_row["incognito"] else "purged",
         "conversion_mode": job_row.get("conversion_mode"),
+        "doc_type": job_row.get("doc_type") or "statement",
+        "document": None,
     }
 
 
@@ -530,6 +561,19 @@ def update_job_transactions(job_id: str, user_id: str, transactions: list[dict[s
             WHERE job_id = %s AND job_id IN (SELECT id FROM jobs WHERE user_id = %s)
             """,
             (payload_json, job_id, user_id),
+        )
+
+
+def update_job_document(job_id: str, user_id: str, document: dict[str, Any]) -> None:
+    """Replace a document scan's stored fields/tables (user edits). No-op without a payload row."""
+    with _cursor() as cur:
+        cur.execute(
+            """
+            UPDATE job_payloads
+            SET document = %s
+            WHERE job_id = %s AND job_id IN (SELECT id FROM jobs WHERE user_id = %s)
+            """,
+            (_encode_document(document), job_id, user_id),
         )
 
 

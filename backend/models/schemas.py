@@ -1,6 +1,6 @@
 from datetime import datetime
 import uuid
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -72,6 +72,10 @@ class ProcessPdfResponse(BaseModel):
     trial_limit: Optional[int] = None
     trial_remaining: Optional[int] = None
     pages_charged: Optional[int] = None  # pages this scan cost
+    # "statement" for bank/card statements; otherwise a general document whose result is `document`
+    # (transactions and summary are then empty).
+    doc_type: str = "statement"
+    document: Optional["Document"] = None
     pages_remaining: Optional[int] = None  # signed in only
     free_pages: Optional[int] = None
     free_expires_at: Optional[datetime] = None
@@ -113,6 +117,9 @@ class JobListItem(BaseModel):
     bank_name: Optional[str] = None  # from the statement's summary, when read
     account_last4: Optional[str] = None
     period_end: Optional[str] = None  # YYYY-MM-DD
+    doc_type: str = "statement"
+    title: Optional[str] = None  # general documents: the title read from the document
+    row_count: int = 0  # general documents: rows across all tables
 
 
 class DashboardStats(BaseModel):
@@ -167,6 +174,8 @@ class JobDetailResponse(BaseModel):
     currency: Optional[str] = None
     data_status: Optional[str] = None  # "incognito" | "purged" when no payload
     conversion_mode: Optional[str] = None  # fast | balanced | accurate
+    doc_type: str = "statement"
+    document: Optional["Document"] = None
 
 
 class UpdateJobTransactionsRequest(BaseModel):
@@ -366,3 +375,102 @@ class AffiliateUpdateRequest(BaseModel):
 
 class AffiliatePayoutRequest(BaseModel):
     before: Optional[datetime] = None  # mark pending commissions up to this time paid (default: now)
+
+
+# --- General documents (invoices, phone bills, toll records, diaries...; see services/document_agent.py) ---
+
+DocumentColumnType = Literal["text", "number", "money", "date", "datetime", "time", "duration", "phone"]
+DOC_FLAGS_KEY = "_flags"
+MAX_DOCUMENT_ROWS = 20_000
+
+
+class DocumentColumn(BaseModel):
+    key: str = Field(..., min_length=1, max_length=60, pattern=r"^[a-z0-9][a-z0-9_]*$")
+    label: str = Field(..., max_length=120)
+    type: DocumentColumnType = "text"
+
+
+class DocumentField(BaseModel):
+    name: str = Field(..., max_length=200)
+    value: str = Field("", max_length=5000)
+    type: DocumentColumnType = "text"
+    flag: Optional[Literal["unreadable", "unverified"]] = None  # needs a human look
+
+
+class DocumentTable(BaseModel):
+    name: str = Field("", max_length=120)
+    columns: list[DocumentColumn] = Field(default_factory=list, max_length=32)
+    # One dict per row: column key -> value as text, plus optional "_flags": {key: flag}.
+    rows: list[dict[str, Any]] = Field(default_factory=list, max_length=MAX_DOCUMENT_ROWS)
+
+    @model_validator(mode="after")
+    def _clean_rows(self):
+        keys = [c.key for c in self.columns]
+        clean = []
+        for row in self.rows:
+            out: dict[str, Any] = {k: ("" if row.get(k) is None else str(row.get(k))[:20_000]) for k in keys}
+            flags = row.get(DOC_FLAGS_KEY)
+            if isinstance(flags, dict):
+                kept = {k: v for k, v in flags.items() if k in keys and v in ("unreadable", "unverified")}
+                if kept:
+                    out[DOC_FLAGS_KEY] = kept
+            clean.append(out)
+        self.rows = clean
+        return self
+
+
+class DocumentCheck(BaseModel):
+    table: str
+    column: str
+    field: str
+    expected: float
+    actual: float
+    status: Literal["pass", "differs"]
+
+
+class Document(BaseModel):
+    doc_type: str = Field("auto", max_length=40)
+    title: str = Field("", max_length=300)
+    currency: Optional[str] = Field(None, max_length=8)
+    fields: list[DocumentField] = Field(default_factory=list, max_length=100)
+    tables: list[DocumentTable] = Field(default_factory=list, max_length=16)
+    checks: list[DocumentCheck] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _total_rows(self):
+        if sum(len(t.rows) for t in self.tables) > MAX_DOCUMENT_ROWS:
+            raise ValueError(f"At most {MAX_DOCUMENT_ROWS} rows in one document")
+        return self
+
+
+class UpdateJobDocumentRequest(BaseModel):
+    document: Document
+
+
+DocumentExportFormat = Literal["xlsx", "csv", "json"]
+
+
+class DocumentExportRequest(BaseModel):
+    document: Document
+    format: DocumentExportFormat = "xlsx"
+
+
+class BulkDocument(BaseModel):
+    name: str = Field(..., min_length=1, max_length=255)  # usually the PDF's file name
+    document: Document
+
+
+class BulkDocumentExportRequest(BaseModel):
+    """Several scanned documents in one download, led by a combined timeline of every dated row."""
+    documents: list[BulkDocument] = Field(..., min_length=1, max_length=50)
+    format: Literal["xlsx", "csv"] = "xlsx"
+
+    @model_validator(mode="after")
+    def _total_rows(self):
+        if sum(len(t.rows) for d in self.documents for t in d.document.tables) > 100_000:
+            raise ValueError("At most 100000 rows in one download")
+        return self
+
+
+ProcessPdfResponse.model_rebuild()
+JobDetailResponse.model_rebuild()
