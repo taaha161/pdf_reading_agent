@@ -55,8 +55,8 @@ export const ROUTE_META = {
     description: "Tell the Bank Statement Scanner team what's working and what isn't. Every response is read.",
   },
   "/scanner": {
-    title: `Process statement — ${APP_NAME}`,
-    description: "Upload a PDF statement to itemize, categorize, and validate with AI—then export to CSV.",
+    title: `Process document — ${APP_NAME}`,
+    description: "Upload a bank statement, invoice, phone bill or other PDF and export clean rows to Excel or CSV.",
   },
   "/dashboard": {
     title: `Your jobs — ${APP_NAME}`,

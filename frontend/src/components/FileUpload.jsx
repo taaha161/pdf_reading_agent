@@ -22,6 +22,7 @@ export default function FileUpload({
   onTooLarge,
   onUploadMany,
   onBulkClick,
+  noun = "bank statement",
 }) {
   const bulkInputRef = useRef(null);
   const [drag, setDrag] = useState(false);
@@ -138,7 +139,7 @@ export default function FileUpload({
             </svg>
           </span>
           <span className="file-upload-headline">
-            {onUploadMany ? "Drop your bank statement PDFs here" : "Drop your bank statement PDF here"}
+            {onUploadMany ? `Drop your ${noun} PDFs here` : `Drop your ${noun} PDF here`}
           </span>
           <span className="file-upload-subtext">
             {onUploadMany ? "one or many at once" : "or click to choose"} · up to {formatMB(maxBytes)} each
@@ -165,7 +166,7 @@ export default function FileUpload({
             <span className="file-upload-bulk-text">
               <strong>Bulk upload</strong>
               <span>
-                Up to 50 statements at once, one combined spreadsheet
+                Up to 50 {noun === "bank statement" ? "statements" : "documents"} at once, one combined spreadsheet
                 {onBulkClick ? " · free account" : ""}
               </span>
             </span>

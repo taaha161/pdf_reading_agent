@@ -127,7 +127,7 @@ function matchRowIndices(transactions, rows) {
 }
 
 const CHAT_NOTICE = `Create a free account to ask questions about your statement. You get ${FREE_SIGNUP_PAGES} pages free.`;
-const BULK_NOTICE = `Create a free account to upload many statements at once. You get ${FREE_SIGNUP_PAGES} pages free.`;
+const BULK_NOTICE = `Create a free account to upload many documents at once. You get ${FREE_SIGNUP_PAGES} pages free.`;
 const FILE_SIZE_NOTICE = `Free accounts can upload PDFs up to ${formatMB(MAX_FILE_BYTES_SIGNED_IN)}.`;
 
 const FEEDBACK_SCAN_COUNT_KEY = "bss_scan_count";
@@ -755,7 +755,7 @@ export default function ScannerPage() {
           </div>
         ) : (
           <div className="scanner-head">
-            <h1 className="scanner-title">Process statement</h1>
+            <h1 className="scanner-title">Process document</h1>
             <p className="scanner-subtitle">Upload a PDF or open a past job from your dashboard.</p>
           </div>
         )}
@@ -810,6 +810,7 @@ export default function ScannerPage() {
               onBlocked={goToSignup}
               maxBytes={fileLimit}
               onTooLarge={showFileTooLarge}
+              noun={docType === STATEMENT ? "bank statement" : "document"}
             />
           )}
           {isGuest && !loading && (
@@ -862,6 +863,7 @@ export default function ScannerPage() {
               onBlocked={goToSignup}
               maxBytes={fileLimit}
               onTooLarge={showFileTooLarge}
+              noun={docType === STATEMENT ? "bank statement" : "document"}
             />
           )}
         </div>
