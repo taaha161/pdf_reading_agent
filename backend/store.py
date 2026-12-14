@@ -205,7 +205,13 @@ def _encode_document(document: dict | None) -> str | None:
 
 
 def _decode_document(value: Any) -> dict | None:
-    value = _json_value(value)
+    # psycopg2 parses JSONB, so the stored JSON string arrives as the bare ciphertext.
+    # Only JSON text (from a driver that doesn't parse) needs json.loads first.
+    if isinstance(value, str) and value[:1] in ('"', "{"):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            pass
     if isinstance(value, dict):
         return value
     if isinstance(value, str) and value:
