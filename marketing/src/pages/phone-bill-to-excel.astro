@@ -1,0 +1,71 @@
+---
+import DocumentPage from '../components/DocumentPage.astro';
+import { SHARED_FEATURES, sharedFaqs, HUB_PATH } from '../documentPages';
+---
+
+<DocumentPage
+  path="/phone-bill-to-excel"
+  crumb="Phone bill to Excel"
+  eyebrow="Phone bill and call record converter"
+  ctaKey="phone"
+  docType="phone_bill"
+  ctaLabel="Convert a phone bill free"
+  seoTitle="Phone Bill to Excel: Convert Call Records PDF to XLSX or CSV"
+  description="Convert itemised phone bills and call records from PDF to Excel or CSV. Every call and text with real dates, 24-hour times, durations, numbers and charges."
+  h1="Convert phone bills and call records to Excel"
+  highlight="Excel"
+  lede="Upload an itemised phone bill or call log PDF and get every call and text back as rows: date, time, number, duration and charge, each in its own column and in one consistent format. Sort by number, filter a date range, or line the calls up against other records."
+  steps={[
+    { title: 'Upload the bill', body: 'An itemised bill or call detail record from your carrier, digital or scanned. Choose “Phone bill / call records” in the scanner.' },
+    { title: 'Check the tables', body: 'Calls, texts and data sessions come back as separate tables when the bill lists them separately. Charges are added up and compared with the bill’s usage total.' },
+    { title: 'Download', body: 'Excel with a sheet per table, CSV, or JSON.' },
+  ]}
+  sample={{
+    title: 'What the call records look like',
+    caption: 'Example calls sheet (illustrative, fictional numbers)',
+    header: ['Date', 'Time', 'Number called', 'Duration', 'Charge'],
+    rows: [
+      ['2026-10-02', '08:14', '0298 111 333', '00:03:21', '0.00'],
+      ['2026-10-14', '23:47', '0400 222 444', '00:12:05', '1.50'],
+      ['2026-10-15', '00:03', '0400 222 444', '00:00:48', '0.00'],
+      ['2026-10-21', '18:30', '1300 555 000', '00:25:10', '2.20'],
+    ],
+    numericCols: [4],
+    note: 'Illustrative rows. A printed “11:47 pm” becomes 23:47 and a 12:05 call length becomes 00:12:05, so sorting and adding up work.',
+  }}
+  spec={{
+    title: 'How the records are tidied',
+    intro: 'Bills print dates, times and durations in many styles. The file uses one style throughout.',
+    rows: [
+      { name: 'Dates', holds: 'YYYY-MM-DD. Whether 03/10 means 3 October or March 10 is decided from the bill itself (any date like 14/10 settles it) and the bill’s currency.' },
+      { name: 'Times', holds: '24-hour HH:MM, with seconds when printed. A separate date-and-time column is kept together when the bill prints them in one cell.' },
+      { name: 'Durations', holds: 'HH:MM:SS, whether the bill prints 4:12, 00:04:12 or 4m 12s.' },
+      { name: 'Numbers and charges', holds: 'Phone numbers exactly as printed (kept as text, so leading zeros and + survive). Charges as plain numbers.' },
+      { name: 'Account details', holds: 'Provider, account and service numbers, bill period and totals on the Details sheet.' },
+    ],
+  }}
+  explainer={{
+    title: 'Lining calls up with other records',
+    paragraphs: [
+      'People convert call records to spreadsheets to answer questions like “who did this number call that night” or “does the call log match what was said”. That only works when every date and time is in one format you can sort.',
+      'With a free account you can upload a phone bill together with toll statements, diaries or other dated records, and download a <a href="/document-converter">combined timeline</a>: every dated row from every document in one sheet, oldest first, labelled with the file it came from.',
+    ],
+  }}
+  features={[
+    { title: 'Calls, texts and data kept apart', body: 'Sections with different columns become separate tables, so a call duration never ends up next to a data volume.' },
+    { title: 'Combined timeline', body: 'Upload several bills and other records in one batch and get one sheet with every dated row in time order.' },
+    ...SHARED_FEATURES,
+  ]}
+  faqs={[
+    { q: 'Which carriers does it work with?', a: 'Any carrier whose bill or call record is a PDF. There are no per-carrier templates; the layout is read from each document.' },
+    { q: 'Can I get call records from my carrier as a PDF?', a: 'Most carriers let account holders download itemised bills or usage details from their online account or app. Some only provide older records on request.' },
+    { q: 'Will long call logs work?', a: `Yes. Long documents are read in parts and joined back together in order. One scan takes up to 300 pages.` },
+    ...sharedFaqs('phone bill'),
+  ]}
+  related={[
+    { href: '/toll-statement-to-excel', label: 'Toll statement to Excel' },
+    { href: HUB_PATH, label: 'All document types' },
+    { href: '/invoice-to-excel', label: 'Invoice to Excel' },
+  ]}
+  closing="Every call, in a sheet you can sort."
+/>

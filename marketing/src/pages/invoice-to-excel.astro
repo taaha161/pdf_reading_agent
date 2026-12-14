@@ -1,0 +1,71 @@
+---
+import DocumentPage from '../components/DocumentPage.astro';
+import { SHARED_FEATURES, sharedFaqs, HUB_PATH } from '../documentPages';
+---
+
+<DocumentPage
+  path="/invoice-to-excel"
+  crumb="Invoice to Excel"
+  eyebrow="Invoice to Excel converter"
+  ctaKey="invoice"
+  docType="invoice"
+  ctaLabel="Convert an invoice free"
+  seoTitle="Invoice to Excel Converter: PDF Invoices to XLSX or CSV"
+  description="Convert PDF invoices to Excel or CSV. Get vendor, invoice number, dates, totals and every line item as clean rows, with the line items checked against the invoice total."
+  h1="Convert PDF invoices to Excel"
+  highlight="Excel"
+  lede="Upload an invoice PDF and get a spreadsheet back: the vendor, invoice number, issue and due dates and totals on one sheet, and every line item with quantity, unit price and amount on another. The line items are added up and compared with the invoice’s own subtotal or total."
+  steps={[
+    { title: 'Upload the invoice', body: 'A PDF invoice from a supplier, contractor or marketplace. Digital and scanned PDFs both work.' },
+    { title: 'Check the result', body: 'See the invoice details and line items side by side with the totals check. Anything that couldn’t be confirmed against the PDF is highlighted; click to fix it.' },
+    { title: 'Download', body: 'Excel with a Details sheet and a Line items sheet, CSV, or JSON.' },
+  ]}
+  sample={{
+    title: 'What the line items look like',
+    caption: 'Example line items sheet (illustrative)',
+    header: ['Description', 'Quantity', 'Unit price', 'Amount'],
+    rows: [
+      ['Website maintenance, November', '1', '450.00', '450.00'],
+      ['Hosting (monthly)', '1', '35.00', '35.00'],
+      ['Extra development hours', '6', '85.00', '510.00'],
+      ['Domain renewal', '2', '18.50', '37.00'],
+    ],
+    numericCols: [1, 2, 3],
+    note: 'Illustrative rows. The Details sheet holds the vendor, invoice number, dates, subtotal, tax and total, and the totals check: these line items add up to 1,032.00, matching the invoice subtotal.',
+  }}
+  spec={{
+    title: 'What’s in the file',
+    intro: 'Columns follow what the invoice actually prints, so a column only appears if the invoice has it.',
+    rows: [
+      { name: 'Details sheet', holds: 'Vendor, customer, invoice number, issue date, due date, subtotal, tax and total, as printed. Dates are rewritten as YYYY-MM-DD and amounts as plain numbers.' },
+      { name: 'Line items sheet', holds: 'One row per line: description, quantity, unit price and amount, plus SKU or tax rate columns when the invoice prints them. Amounts are numbers you can sum.' },
+      { name: 'Totals check', holds: 'The line items are added up and compared with the subtotal or total printed on the invoice. A match is marked; a difference is shown with both figures.' },
+      { name: 'Highlighted cells', holds: 'Values that couldn’t be read cleanly or weren’t found in the PDF are highlighted yellow, with a note saying why.' },
+    ],
+  }}
+  explainer={{
+    title: 'Invoice to Excel without retyping',
+    paragraphs: [
+      'Copying an invoice out of a PDF usually breaks the table: descriptions wrap onto new rows, quantities and prices land in one cell, and amounts paste as text. For one invoice that’s annoying; for a month of supplier bills it’s an afternoon.',
+      'The converter reads the invoice as an invoice. It separates the one-off details (who, when, how much) from the repeating line items, keeps each in its own sheet, and checks the line items against the total the invoice prints, so a dropped line shows up as a difference instead of going unnoticed.',
+      'Converting bank statements instead? Use the <a href="/bank-statement-to-excel">bank statement to Excel converter</a>, which adds categories and a balance check.',
+    ],
+  }}
+  features={[
+    { title: 'Line items checked against the total', body: 'If the rows don’t add up to the invoice’s subtotal or total, you see both numbers before you rely on the file.' },
+    { title: 'Many invoices at once', body: 'With a free account, <a href="/bulk-bank-statement-converter">bulk upload</a> converts up to 50 PDFs in one go. Each invoice is saved as its own job.' },
+    ...SHARED_FEATURES,
+  ]}
+  faqs={[
+    { q: 'How do I convert a PDF invoice to Excel?', a: 'Open the scanner, choose “Invoice or receipt”, and upload the PDF. Check the details and line items, fix anything highlighted, then choose Excel in the download menu.' },
+    { q: 'Can it read invoices from any vendor?', a: 'Yes. There are no per-vendor templates: the layout is read from each invoice, so a new supplier works the first time. Unusual layouts may come through with a few highlighted cells to check.' },
+    { q: 'Does it import invoices into QuickBooks or Xero?', a: 'Not directly. You get Excel, CSV or JSON files. The QuickBooks and Xero downloads are for bank statements, not bills.' },
+    ...sharedFaqs('invoice'),
+  ]}
+  related={[
+    { href: '/receipt-scanner', label: 'Receipt scanner' },
+    { href: HUB_PATH, label: 'All document types' },
+    { href: '/bank-statement-to-excel', label: 'Bank statement to Excel' },
+  ]}
+  closing="Stop retyping invoices into spreadsheets."
+/>

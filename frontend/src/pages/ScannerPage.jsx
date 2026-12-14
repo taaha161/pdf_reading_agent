@@ -182,7 +182,11 @@ export default function ScannerPage() {
   const [incognitoMode, setIncognitoMode] = useState(false);
   const [conversionMode, setConversionMode] = useState("balanced");
   // What kind of PDF to read: a bank/card statement, or a general document (invoice, phone bill...).
-  const [docType, setDocType] = useState(STATEMENT);
+  // Landing pages link to /scanner?doc=invoice (etc.) so the right type is already picked.
+  const [docType, setDocType] = useState(() => {
+    const fromUrl = searchParams.get("doc");
+    return DOC_TYPES.some((t) => t.value === fromUrl) ? fromUrl : STATEMENT;
+  });
   // A general document's result (fields + tables); null for statements.
   const [scannedDocument, setScannedDocument] = useState(null);
   const [dataStatus, setDataStatus] = useState(null);
