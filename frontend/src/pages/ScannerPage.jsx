@@ -8,6 +8,7 @@ import Loader from "../components/Loader";
 import SummaryTable from "../components/SummaryTable";
 import ResultsTable from "../components/ResultsTable";
 import ReconciliationPanel from "../components/ReconciliationPanel";
+import DocumentResults from "../components/DocumentResults";
 import ChatPanel from "../components/ChatPanel";
 import EmailSpreadsheet from "../components/EmailSpreadsheet";
 import FeedbackPrompt from "../components/FeedbackPrompt";
@@ -15,7 +16,8 @@ import ReviewRewardCard from "../components/ReviewRewardCard";
 import { reviewRewardDue, snoozeReviewReward } from "../lib/reviews";
 import { useAuth } from "../contexts/AuthContext";
 import { useUsage } from "../contexts/UsageContext";
-import { runScan, getJob, updateJobTransactions } from "../api/client";
+import { runScan, getJob, updateJobTransactions, updateJobDocument } from "../api/client";
+import { DOC_TYPES, STATEMENT, isDocument } from "../lib/docTypes";
 import { GUEST_TRIAL_USED_NOTICE, guestPagesExceededNotice, pagesExceededState, signedInPagesExceeded } from "../lib/pageLimit";
 import "./ScannerPage.css";
 import PasswordInput from "../components/PasswordInput";
@@ -152,6 +154,12 @@ function markFeedbackPrompted() {
   }
 }
 
+/** Rows across a general document's tables; null for a statement result. */
+function documentRows(data) {
+  if (!data?.document) return null;
+  return (data.document.tables || []).reduce((n, t) => n + (t.rows?.length || 0), 0);
+}
+
 export default function ScannerPage() {
   const { user, loading: authLoading } = useAuth();
   const { usage, refreshUsage, applyUsage } = useUsage();
@@ -173,6 +181,14 @@ export default function ScannerPage() {
   const [downloadError, setDownloadError] = useState(null);
   const [incognitoMode, setIncognitoMode] = useState(false);
   const [conversionMode, setConversionMode] = useState("balanced");
+  // What kind of PDF to read: a bank/card statement, or a general document (invoice, phone bill...).
+  // Landing pages link to /scanner?doc=invoice (etc.) so the right type is already picked.
+  const [docType, setDocType] = useState(() => {
+    const fromUrl = searchParams.get("doc");
+    return DOC_TYPES.some((t) => t.value === fromUrl) ? fromUrl : STATEMENT;
+  });
+  // A general document's result (fields + tables); null for statements.
+  const [scannedDocument, setScannedDocument] = useState(null);
   const [dataStatus, setDataStatus] = useState(null);
   const [trialCsvContent, setTrialCsvContent] = useState(null);
   const [outOfCredits, setOutOfCredits] = useState(false); // false, or the CTA label for /settings#billing
@@ -366,6 +382,7 @@ export default function ScannerPage() {
       .then((data) => {
         if (data) {
           setJobId(data.job_id);
+          setScannedDocument(data.document ?? null);
           setTransactions(data.transactions || []);
           setSummaryByCategory((data.summary_by_category || []).map((s) => ({ category: s.category, total: s.total })));
           setCurrency(data.currency ?? null);
@@ -401,6 +418,7 @@ export default function ScannerPage() {
     setTooLargeUpgrade(null);
     setDownloadError(null);
     setJobId(null);
+    setScannedDocument(null);
     setTransactions([]);
     setSummaryByCategory([]);
     setCurrency(null);
@@ -411,13 +429,13 @@ export default function ScannerPage() {
     setScanProgress({ stage: "uploading" });
     if (!viaPassword) {
       showLoader();
-      pushDataLayer({ event: "scan_started", logged_in: isLoggedIn, mode: conversionMode });
-      trackEvent("file_upload", { logged_in: isLoggedIn, mode: conversionMode });
+      pushDataLayer({ event: "scan_started", logged_in: isLoggedIn, mode: conversionMode, doc_type: docType });
+      trackEvent("file_upload", { logged_in: isLoggedIn, mode: conversionMode, doc_type: docType });
     }
     try {
       const data = await runScan(
         file,
-        { incognitoMode, conversionMode, password },
+        { incognitoMode, conversionMode, password, docType },
         {
           onStarted: () => {
             if (viaPassword) {
@@ -441,7 +459,7 @@ export default function ScannerPage() {
       }
       applyUsage(data);
       refreshUsage();
-      trackEvent("scan_completed", { rows: (data.transactions || []).length, logged_in: isLoggedIn });
+      trackEvent("scan_completed", { rows: documentRows(data) ?? (data.transactions || []).length, logged_in: isLoggedIn, doc_type: data.doc_type || STATEMENT });
       // Anonymous free scan = top of the scan-first funnel for LinkedIn ads.
       if (!isLoggedIn) trackLinkedInConversion(LINKEDIN_TRIAL_SCAN_CONVERSION_ID, data.job_id);
       if (noteScanForFeedback()) setFeedbackDue(true);
@@ -486,6 +504,7 @@ export default function ScannerPage() {
   const showScanResult = (data) => {
     scrollToResultsRef.current = true;
     setJobId(data.job_id);
+    setScannedDocument(data.document ?? null);
     setTransactions(data.transactions || []);
     setSummaryByCategory(data.summary_by_category || []);
     setCurrency(data.currency ?? null);
@@ -501,6 +520,7 @@ export default function ScannerPage() {
     setTooLargeUpgrade(null);
     setDownloadError(null);
     setJobId(null);
+    setScannedDocument(null);
     setTransactions([]);
     setSummaryByCategory([]);
     setCurrency(null);
@@ -520,15 +540,15 @@ export default function ScannerPage() {
     }
     clearResults();
     if (routeJobId) navigate("/scanner", { replace: true });
-    setBulk({ files, options: { incognitoMode, conversionMode } });
-    pushDataLayer({ event: "bulk_scan_started", files: files.length, mode: conversionMode });
+    setBulk({ files, options: { incognitoMode, conversionMode, docType } });
+    pushDataLayer({ event: "bulk_scan_started", files: files.length, mode: conversionMode, doc_type: docType });
   };
 
   const handleBulkScanned = useCallback(
     (data) => {
       applyUsage(data);
       refreshUsage();
-      trackEvent("scan_completed", { rows: (data.transactions || []).length, logged_in: true, bulk: true });
+      trackEvent("scan_completed", { rows: documentRows(data) ?? (data.transactions || []).length, logged_in: true, bulk: true, doc_type: data.doc_type || STATEMENT });
       if (data.job_id) setBulkJobId(data.job_id);
       if (noteScanForFeedback()) setFeedbackDue(true);
     },
@@ -584,6 +604,7 @@ export default function ScannerPage() {
     setError(null);
     setTooLargeUpgrade(null);
     setJobId(SAMPLE_JOB_ID);
+    setScannedDocument(null);
     setTransactions(rows);
     setSummaryByCategory(computeSummaryByCategory(rows));
     setCurrency(sampleStatement.currency);
@@ -703,6 +724,20 @@ export default function ScannerPage() {
     }
   };
 
+  /** A general document was edited: show it, and save it for stored jobs. */
+  const handleDocumentChange = async (next) => {
+    setScannedDocument(next);
+    if (jobId && !isSample && isLoggedIn && !dataStatus) {
+      try {
+        await updateJobDocument(jobId, next);
+      } catch (e) {
+        setError(e.message || "Failed to save changes");
+      }
+    }
+  };
+
+  const showingDocument = !!scannedDocument;
+
   return (
     <AppLayout>
       <div className="scanner-page">
@@ -742,6 +777,20 @@ export default function ScannerPage() {
         )}
         {!loading && !bulk && (
         <div className="scanner-upload-card">
+          <div className="doc-type-picker">
+            <label htmlFor="doc-type">What are you uploading?</label>
+            <select id="doc-type" value={docType} onChange={(e) => setDocType(e.target.value)} disabled={loading}>
+              {DOC_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>{t.label}</option>
+              ))}
+            </select>
+            {isDocument(docType) && (
+              <p className="doc-type-picker-hint">
+                We read every table and key detail into a spreadsheet you can check and edit. Dates, times and amounts are
+                tidied into one format; anything we couldn't confirm against the PDF is highlighted.
+              </p>
+            )}
+          </div>
           {isGuest && trialExhausted && (
             <p className="scanner-trial-note" role="status">
               The {FREE_ANON_PAGES} free pages for your network have been used.{" "}
@@ -823,6 +872,7 @@ export default function ScannerPage() {
             fileName={loadingFile?.name}
             fileSize={loadingFile?.size}
             progress={scanProgress}
+            document={isDocument(docType)}
           />
         )}
 
@@ -910,7 +960,7 @@ export default function ScannerPage() {
                     <polyline points="17 8 12 3 7 8" />
                     <line x1="12" y1="3" x2="12" y2="15" />
                   </svg>
-                  Upload new statement
+                  {showingDocument ? "Upload new document" : "Upload new statement"}
                 </button>}
                 {!bulk && isLoggedIn && (
                   <button
@@ -944,6 +994,14 @@ export default function ScannerPage() {
                   </button>
                 )}
               </div>
+              {showingDocument ? (
+                <DocumentResults
+                  document={scannedDocument}
+                  onChange={isSample ? undefined : handleDocumentChange}
+                  onDownloadError={setDownloadError}
+                  readOnly={!!dataStatus}
+                />
+              ) : (
               <div className="scanner-results-tables">
                 <ReconciliationPanel
                   reconciliation={reconciliation}
@@ -978,9 +1036,10 @@ export default function ScannerPage() {
                   onClearHighlight={() => setAnswerHighlight(null)}
                 />
               </div>
+              )}
             </div>
 
-            {!isSample && <div className="scanner-fab-wrap">
+            {!isSample && !showingDocument && <div className="scanner-fab-wrap">
               <button
                 type="button"
                 className="scanner-fab"
@@ -998,10 +1057,10 @@ export default function ScannerPage() {
               </button>
             </div>}
 
-            {chatOpen && !isSample && (
+            {chatOpen && !isSample && !showingDocument && (
               <div className="scanner-chat-drawer-backdrop" onClick={() => setChatOpen(false)} aria-hidden />
             )}
-            {!isSample && <div className={`scanner-chat-drawer ${chatOpen ? "scanner-chat-drawer--open" : ""}`}>
+            {!isSample && !showingDocument && <div className={`scanner-chat-drawer ${chatOpen ? "scanner-chat-drawer--open" : ""}`}>
               <div className="scanner-chat-drawer-inner">
                 <div className="scanner-chat-drawer-header">
                   <div>

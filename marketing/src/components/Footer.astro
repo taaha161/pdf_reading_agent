@@ -2,6 +2,7 @@
 import LogoMark from './LogoMark.astro';
 import { SUPPORT_EMAIL, LEGAL_ENTITY } from '../consts';
 import { PERSONAS } from '../personas';
+import { DOCUMENT_PAGES } from '../documentPages';
 const year = new Date().getFullYear();
 ---
 
@@ -34,6 +35,11 @@ const year = new Date().getFullYear();
           <a href="/compare">Compare</a>
         </div>
         <div class="mkt-footer-col">
+          <h3>Other documents</h3>
+          <a href="/document-converter">All document types</a>
+          {DOCUMENT_PAGES.map((p) => <a href={p.href}>{p.label}</a>)}
+        </div>
+        <div class="mkt-footer-col">
           <h3>Who it's for</h3>
           {PERSONAS.map((p) => <a href={`/for/${p.slug}`}>{p.name}</a>)}
           <a href="/for">All use cases</a>
@@ -41,6 +47,8 @@ const year = new Date().getFullYear();
         <div class="mkt-footer-col">
           <h3>Company</h3>
           <a href="/about">About</a>
+          <a href="/contact">Help Center</a>
+          <a href={`mailto:${SUPPORT_EMAIL}`}>Email support</a>
           <a href="/rss.xml">RSS feed</a>
         </div>
         <div class="mkt-footer-col">
@@ -48,11 +56,6 @@ const year = new Date().getFullYear();
           <a href="/privacy-policy">Privacy Policy</a>
           <a href="/terms-of-service">Terms of Service</a>
           <a href="/security">Security</a>
-        </div>
-        <div class="mkt-footer-col">
-          <h3>Support</h3>
-          <a href="/contact">Help Center</a>
-          <a href={`mailto:${SUPPORT_EMAIL}`}>Email support</a>
         </div>
       </div>
     </div>

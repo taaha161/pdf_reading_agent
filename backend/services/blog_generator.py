@@ -137,6 +137,29 @@ TOPICS: list[dict] = [
      "secondary": ["quickbooks 3 column csv", "quickbooks bank upload csv template"],
      "angle": "QuickBooks Online's 3-column vs 4-column bank upload layouts, date formats, signs, and fixing the errors a bad file causes",
      "feature": "quickbooks"},
+    # General document scanning launched Dec 13 2026: supporting posts queued next.
+    # Keywords must not overlap the landing pages (/invoice-to-excel, /phone-bill-to-excel) or the
+    # similarity guard skips them as covered.
+    {"slug": "extract-line-items-from-invoice-pdf", "keyword": "extract line items from invoice pdf",
+     "secondary": ["invoice data extraction", "invoice pdf to spreadsheet"],
+     "angle": "getting header details and line items into separate sheets, checking the lines add up to the invoice total, and handling many vendors' layouts",
+     "feature": "invoice"},
+    {"slug": "call-log-analysis", "keyword": "call log analysis",
+     "secondary": ["how to read a call detail record", "find frequent numbers in a call log"],
+     "angle": "getting an itemised bill into a sortable sheet, normalising dates, times and durations, then counting calls per number and spotting patterns with pivot tables",
+     "feature": "phone"},
+    {"slug": "create-timeline-from-multiple-records", "keyword": "create a timeline from multiple records",
+     "secondary": ["build a timeline of events from documents", "chronology spreadsheet"],
+     "angle": "merging phone records, toll records, diaries and receipts into one chronology: one date-time format, a source column, keeping text verbatim, and checking entries against the originals",
+     "feature": "documents"},
+    {"slug": "track-tolls-for-business-expenses", "keyword": "track tolls for business expenses",
+     "secondary": ["toll expenses spreadsheet", "toll records for tax"],
+     "angle": "pulling trips out of toll statements, separating business from personal trips, monthly totals, and what records to keep",
+     "feature": "toll"},
+    {"slug": "organize-receipts-in-excel", "keyword": "organize receipts in excel",
+     "secondary": ["receipt to excel", "receipt spreadsheet template"],
+     "angle": "a simple receipts log (date, merchant, items, tax, total), turning paper and email receipts into PDFs, and matching receipts to card transactions",
+     "feature": "receipt"},
     {"slug": "how-to-download-venmo-statements", "keyword": "how to download venmo statements",
      "secondary": ["venmo statement pdf"], "kind": "bank", "bank": "Venmo", "convert_path": "/convert/venmo-statement-to-excel"},
     {"slug": "xero-bank-feed-missing-transactions", "keyword": "xero bank feed missing transactions",
@@ -272,6 +295,11 @@ STATIC_PAGES: dict[str, str] = {
     "/credit-card-statement-converter": "Credit card statement converter: PDF to Excel and CSV",
     "/bank-statement-to-quickbooks": "Convert bank statement PDFs to a QuickBooks Online CSV",
     "/bank-statement-to-xero": "Convert bank statement PDFs to a Xero statement CSV",
+    "/document-converter": "PDF documents to Excel: invoices, bills, call records, logs and a combined timeline",
+    "/invoice-to-excel": "Invoice to Excel converter: PDF invoices to XLSX or CSV",
+    "/receipt-scanner": "Receipt scanner: receipt PDFs to Excel or CSV",
+    "/phone-bill-to-excel": "Phone bill to Excel: call records PDF to XLSX or CSV",
+    "/toll-statement-to-excel": "Toll statement to Excel: toll records PDF to XLSX or CSV",
     "/convert/chase-bank-statement-to-excel": "Convert Chase bank statements to Excel",
     "/convert/bank-of-america-statement-to-excel": "Convert Bank of America statements to Excel",
     "/convert/wells-fargo-statement-to-excel": "Convert Wells Fargo statements to Excel",
@@ -607,6 +635,11 @@ when Bank Statement Scanner is not the right choice.
 BULK_PAGE = "/bulk-bank-statement-converter"
 QUICKBOOKS_PAGE = "/bank-statement-to-quickbooks"
 XERO_PAGE = "/bank-statement-to-xero"
+DOCUMENTS_PAGE = "/document-converter"
+INVOICE_PAGE = "/invoice-to-excel"
+RECEIPT_PAGE = "/receipt-scanner"
+PHONE_PAGE = "/phone-bill-to-excel"
+TOLL_PAGE = "/toll-statement-to-excel"
 # feature -> (page the post must link, sentence appended when the model didn't link it)
 _FEATURE_LINKS = {
     "bulk": (BULK_PAGE, "Have a stack of statements? [Convert multiple bank statements to Excel at once]"
@@ -615,6 +648,15 @@ _FEATURE_LINKS = {
                    f"({QUICKBOOKS_PAGE}) that's ready to upload."),
     "xero": (XERO_PAGE, "Working from PDFs? [Convert a bank statement PDF to a Xero-ready CSV]"
              f"({XERO_PAGE}) and import it as a statement."),
+    "invoice": (INVOICE_PAGE, f"Have the invoices as PDFs? [Convert PDF invoices to Excel]({INVOICE_PAGE}) "
+                "with every line item checked against the total."),
+    "receipt": (RECEIPT_PAGE, f"Receipts saved as PDFs? [Scan them into a spreadsheet]({RECEIPT_PAGE}) "
+                "with merchant, date, items and total."),
+    "phone": (PHONE_PAGE, f"Have an itemised bill as a PDF? [Convert phone bills and call records to Excel]"
+              f"({PHONE_PAGE}) with one date, time and duration format."),
+    "toll": (TOLL_PAGE, f"Statements as PDFs? [Convert toll statements to Excel]({TOLL_PAGE}), one row per trip."),
+    "documents": (DOCUMENTS_PAGE, f"Records in PDFs? [Convert them to spreadsheets and combine them into one timeline]"
+                  f"({DOCUMENTS_PAGE})."),
 }
 _ACCOUNTING_RULE = """
 This post supports Bank Statement Scanner's {app} export. Teach the general {app} method
@@ -622,6 +664,12 @@ first (it must be useful without the product), then show where the export helps,
 only the {app} facts below. You MUST link {page} once, with anchor text about converting a
 bank statement PDF for {app}. Describe {app} menus and screens only in general terms you
 are sure of; never invent exact error messages or limits.
+"""
+_DOCUMENT_RULE = """
+This post supports Bank Statement Scanner's document scanning (not bank statements). Teach
+the general method first (it must be useful without the product), then show where the
+scanner helps, using only the document facts below. You MUST link {page} once, with anchor
+text about {what}. Do not claim categories, a balance check or chat for these documents.
 """
 _FEATURE_RULES = {
     "bulk": f"""
@@ -632,6 +680,16 @@ multiple bank statements at once.
 """,
     "quickbooks": _ACCOUNTING_RULE.format(app="QuickBooks Online", page=QUICKBOOKS_PAGE),
     "xero": _ACCOUNTING_RULE.format(app="Xero", page=XERO_PAGE),
+    **{
+        feature: _DOCUMENT_RULE.format(page=page, what=what)
+        for feature, page, what in (
+            ("invoice", INVOICE_PAGE, "converting PDF invoices to Excel"),
+            ("receipt", RECEIPT_PAGE, "scanning receipts into a spreadsheet"),
+            ("phone", PHONE_PAGE, "converting phone bills or call records to Excel"),
+            ("toll", TOLL_PAGE, "converting toll statements to Excel"),
+            ("documents", DOCUMENTS_PAGE, "converting documents to spreadsheets or building a combined timeline"),
+        )
+    },
 }
 
 
@@ -696,6 +754,18 @@ in), and contain transactions only (no balance, opening/closing or totals rows, 
 categories). A bulk batch can be downloaded as one QuickBooks or Xero file. It does NOT
 make .QBO/OFX/QFX/IIF files (no QuickBooks Desktop or Quicken), does NOT sync or post to
 accounting software, and does NOT reconcile statements against a ledger or books.
+Other documents (not bank statements): invoices, receipts, phone bills and call records,
+toll statements, utility bills, diaries/logs, or any other PDF via auto-detect. The user
+picks the document type; the result is the document's fields (e.g. vendor, account number,
+totals) plus its tables, editable before download. Dates become YYYY-MM-DD, times 24-hour
+HH:MM, durations HH:MM:SS, amounts plain numbers. Dates, amounts and phone numbers are
+checked against the PDF's text and anything unconfirmed is highlighted, never dropped;
+diary text is copied verbatim; table rows are added up and compared with printed totals.
+Downloads: Excel (a Details sheet plus a sheet per table), CSV (one per table, zipped when
+several), or JSON. Signed-in users can upload up to 50 documents at once and download a
+combined timeline: every dated row from every document, oldest first, labelled with the
+source file. PDFs only (photos must be saved as PDF first). No categories, balance check,
+chat, or accounting-software import for these documents. Same per-page price.
 Pricing (only if relevant, state exactly): priced per PDF page. 10 pages free
 without an account; 25 more pages free after signup, no credit card and no
 expiry; then $10/month for 150 pages; subscribers can add page packs of 10 for $2,

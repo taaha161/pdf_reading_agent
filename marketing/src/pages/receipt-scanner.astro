@@ -1,0 +1,58 @@
+---
+import DocumentPage from '../components/DocumentPage.astro';
+import { SHARED_FEATURES, sharedFaqs, HUB_PATH } from '../documentPages';
+---
+
+<DocumentPage
+  path="/receipt-scanner"
+  crumb="Receipt scanner"
+  eyebrow="Receipt scanner"
+  ctaKey="receipt"
+  docType="invoice"
+  ctaLabel="Scan a receipt free"
+  seoTitle="Receipt Scanner: Convert Receipt PDFs to Excel or CSV"
+  description="Turn receipt PDFs into spreadsheet rows: merchant, date, items, tax and total, checked against the printed total. Download Excel, CSV or JSON."
+  h1="Scan receipts into a spreadsheet"
+  highlight="spreadsheet"
+  lede="Upload a receipt saved as a PDF and get the merchant, date, items, tax and total back as clean spreadsheet data. The items are added up and compared with the total on the receipt, and anything the scanner isn’t sure of is highlighted for you."
+  steps={[
+    { title: 'Save the receipt as a PDF', body: 'Email receipts usually come as PDFs already. For paper receipts, scan them to PDF with your phone’s scanner app.' },
+    { title: 'Upload and check', body: 'Choose “Invoice or receipt” in the scanner and upload. Review the merchant, date and items; click any value to correct it.' },
+    { title: 'Download', body: 'Excel, CSV or JSON, ready for an expense report or your bookkeeping.' },
+  ]}
+  sample={{
+    title: 'What a scanned receipt looks like',
+    caption: 'Example receipt items (illustrative)',
+    header: ['Description', 'Quantity', 'Unit price', 'Amount'],
+    rows: [
+      ['Printer paper A4, 5 reams', '1', '24.99', '24.99'],
+      ['Black toner cartridge', '2', '39.50', '79.00'],
+      ['USB-C cable 2m', '1', '12.49', '12.49'],
+    ],
+    numericCols: [1, 2, 3],
+    note: 'Illustrative rows. The Details sheet holds the merchant, receipt number, date, subtotal, tax and total.',
+  }}
+  spec={{
+    title: 'What’s in the file',
+    rows: [
+      { name: 'Details', holds: 'Merchant, receipt or order number, date, payment method when printed, subtotal, tax and total. Dates as YYYY-MM-DD, amounts as plain numbers.' },
+      { name: 'Items', holds: 'One row per item with description, quantity, unit price and amount, when the receipt itemises them.' },
+      { name: 'Totals check', holds: 'Items are added up and compared with the receipt’s subtotal or total.' },
+    ],
+  }}
+  features={[
+    { title: 'A month of receipts at once', body: 'With a free account, upload up to 50 receipt PDFs in one batch. Each one is saved as its own job you can reopen.' },
+    ...SHARED_FEATURES,
+  ]}
+  faqs={[
+    { q: 'Can I scan a photo of a receipt?', a: 'Not directly: the scanner takes PDFs. Save the photo as a PDF first (your phone’s scanner app, or Print → Save as PDF), then upload it.' },
+    { q: 'Does it categorize expenses?', a: 'Not for receipts. Categories are part of the bank statement converter. Receipts come back as the merchant, date, items and totals the receipt prints.' },
+    ...sharedFaqs('receipt'),
+  ]}
+  related={[
+    { href: '/invoice-to-excel', label: 'Invoice to Excel' },
+    { href: HUB_PATH, label: 'All document types' },
+    { href: '/credit-card-statement-converter', label: 'Credit card statements' },
+  ]}
+  closing="Turn the receipt pile into rows."
+/>

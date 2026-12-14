@@ -1,0 +1,77 @@
+---
+import DocumentPage from '../components/DocumentPage.astro';
+import { SHARED_FEATURES, sharedFaqs, DOCUMENT_PAGES } from '../documentPages';
+
+const typeLinks = DOCUMENT_PAGES.filter((p) => p.href !== '/receipt-scanner')
+  .map((p) => `<a href="${p.href}">${p.label}</a>`)
+  .join(', ');
+---
+
+<DocumentPage
+  path="/document-converter"
+  crumb="Document converter"
+  eyebrow="PDF documents to spreadsheets"
+  ctaKey="documents"
+  docType="auto"
+  ctaLabel="Convert a document free"
+  seoTitle="PDF to Excel for Invoices, Bills, Call Records and Logs"
+  description="Convert invoices, receipts, phone bills, toll statements, utility bills, diaries and logs from PDF to Excel, CSV or JSON. Combine them into one timeline of every dated row."
+  h1="Turn any PDF document into a spreadsheet"
+  highlight="spreadsheet"
+  lede="Bank statements were the start. The same scanner now reads invoices, receipts, phone bills and call records, toll statements, utility bills, diaries and logs. You get the document’s key details and every table as clean rows, and several documents can be merged into one timeline."
+  steps={[
+    { title: 'Pick the document type', body: 'Choose invoice, phone bill, toll records, utility bill, diary or log, or let the scanner work it out from the document.' },
+    { title: 'Upload and check', body: 'Fields and tables come back with dates, times and amounts in one format. Anything not confirmed against the PDF is highlighted.' },
+    { title: 'Download or combine', body: 'Excel, CSV or JSON for one document, or a combined timeline across a whole batch.' },
+  ]}
+  sample={{
+    title: 'A combined timeline',
+    caption: 'Example combined timeline built from a phone bill, a toll statement and a diary (illustrative)',
+    header: ['Date/time', 'Document', 'Section', 'Details'],
+    rows: [
+      ['2026-10-14 22:58', 'tolls-oct.pdf', 'Trips', 'Toll road: M2 · Toll point: Pennant Hills Rd · Amount: 8.10'],
+      ['2026-10-14 23:45', 'diary.pdf', 'Entries', 'Entry: Rang Sam about the car at about 11:45pm, he sounded upset.'],
+      ['2026-10-14 23:47', 'phone-oct.pdf', 'Calls', 'Number called: 0400 222 444 · Duration: 00:12:05'],
+      ['2026-10-15 07:31', 'tolls-oct.pdf', 'Trips', 'Toll road: M2 · Toll point: Lane Cove · Amount: 8.10'],
+    ],
+    numericCols: [],
+    note: 'Illustrative rows. With a free account, upload several documents in one batch and the Excel download opens on this sheet, followed by each document’s own sheets.',
+  }}
+  spec={{
+    title: 'Document types',
+    intro: 'Each type tells the scanner what to look for. The columns still follow what your document actually prints.',
+    rows: [
+      { name: 'Invoices and receipts', holds: 'Vendor, number, dates, subtotal, tax and total, plus line items with quantity, unit price and amount. Checked against the printed total.' },
+      { name: 'Phone bills and call records', holds: 'Calls, texts and data with date, time, number, direction, duration and charge.' },
+      { name: 'Toll records', holds: 'Trips with date and time, road, toll point, direction, vehicle and amount.' },
+      { name: 'Utility bills', holds: 'Account, service address, billing period, meter readings and usage, plus each charge with quantity, rate and amount.' },
+      { name: 'Diaries, logs and journals', holds: 'One row per dated entry with the time when given, the entry copied word for word (never summarised or reworded), and people mentioned.' },
+      { name: 'Anything else', holds: 'Auto-detect reads the document’s own fields and tables, whatever they are.' },
+    ],
+  }}
+  explainer={{
+    title: 'Built for checking records against each other',
+    paragraphs: [
+      'Investigators, insurance and claims teams, lawyers and auditors often need to line up records from different sources: did the call happen before the toll gantry, does the diary match the phone log, which invoice belongs to which trip. Each source prints dates and times its own way, so the first job is usually retyping.',
+      'Here every dated row is rewritten to one format (YYYY-MM-DD HH:MM), written text such as diary entries is kept verbatim, and values the scanner couldn’t confirm against the PDF are highlighted rather than guessed. The combined timeline then puts every source in one sorted sheet, each row naming the file it came from.',
+      `Guides for specific documents: ${typeLinks}, and the <a href="/receipt-scanner">receipt scanner</a>.`,
+    ],
+  }}
+  features={[
+    { title: 'Combined timeline', body: 'Every dated row from every document in a batch, oldest first, with the document and section it came from.' },
+    { title: 'Verbatim text', body: 'Diary entries and other written text are copied word for word. Text that doesn’t appear in the PDF exactly is highlighted.' },
+    ...SHARED_FEATURES,
+  ]}
+  faqs={[
+    { q: 'What kinds of documents can it convert?', a: 'Invoices, receipts, phone bills and call records, toll statements, utility bills, diaries, logs and journals, and other PDFs with tables or dated entries via auto-detect. Bank and credit card statements have their own converter with categories and a balance check.' },
+    { q: 'How does the combined timeline work?', a: 'Sign in, choose a document type, and upload several PDFs at once. When they finish, “Download timeline (Excel)” gives one workbook whose first sheet lists every dated row from every document in time order, labelled with its source file, followed by each document’s own sheets. A CSV of the timeline is also available.' },
+    { q: 'Are diary entries summarised?', a: 'No. Entries are copied word for word. If the scanner’s text doesn’t appear exactly in the PDF, the cell is highlighted so you can compare it with the original.' },
+    { q: 'Can I ask questions about a document, like with bank statements?', a: 'Not yet. The plain-English chat currently works on bank statements only.' },
+    ...sharedFaqs('document'),
+  ]}
+  related={[
+    ...DOCUMENT_PAGES.map((p) => ({ href: p.href, label: p.label })),
+    { href: '/bank-statement-to-excel', label: 'Bank statement to Excel' },
+  ]}
+  closing="Stop retyping documents into spreadsheets."
+/>

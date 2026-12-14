@@ -135,3 +135,14 @@ def test_blog_feature_posts_get_their_page_link():
     linked = {"body_markdown": f"See [the export]({QUICKBOOKS_PAGE})."}
     _ensure_feature_link({"feature": "quickbooks"}, linked)
     assert linked["body_markdown"] == f"See [the export]({QUICKBOOKS_PAGE})."
+
+
+def test_document_feature_topics_are_not_skipped_as_covered():
+    """The document topics must survive the similarity guard against the new landing pages."""
+    from services import blog_generator as bg
+
+    docs = bg._corpus_tokens({})
+    for t in bg.TOPICS:
+        if t.get("feature") in ("invoice", "receipt", "phone", "toll", "documents"):
+            assert bg.find_overlap(t["keyword"], docs) is None, t["slug"]
+            assert t["feature"] in bg._FEATURE_LINKS and t["feature"] in bg._FEATURE_RULES

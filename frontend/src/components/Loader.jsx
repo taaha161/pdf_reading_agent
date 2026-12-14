@@ -17,23 +17,29 @@ function formatSize(bytes) {
   return `${(bytes / 1024).toFixed(0)} KB`;
 }
 
-export default function Loader({ fileName, fileSize, progress }) {
-  const found = STEPS.findIndex((s) => s.stage === progress?.stage);
+const DOCUMENT_EXTRACTING = "Reading tables and key details…";
+
+/** document: true while scanning a general document (invoice, phone bill...) rather than a statement. */
+export default function Loader({ fileName, fileSize, progress, document = false }) {
+  const steps = document
+    ? STEPS.map((s) => (s.stage === "extracting" ? { ...s, label: DOCUMENT_EXTRACTING } : s))
+    : STEPS;
+  const found = steps.findIndex((s) => s.stage === progress?.stage);
   const stepIndex = found === -1 ? 0 : found;
   const isLarge = fileSize != null && fileSize > LARGE_FILE_THRESHOLD_MB * 1024 * 1024;
   const sizeStr = formatSize(fileSize);
   const partDetail =
-    STEPS[stepIndex].stage === "extracting" && progress?.chunks > 1
+    steps[stepIndex].stage === "extracting" && progress?.chunks > 1
       ? `Part ${progress.chunk} of ${progress.chunks}`
       : null;
 
   return (
     <div className="loader-wrap" role="status" aria-label="Processing PDF">
       <div className="loader-spinner" />
-      <p className="loader-message" aria-live="polite">{STEPS[stepIndex].label}</p>
+      <p className="loader-message" aria-live="polite">{steps[stepIndex].label}</p>
       {partDetail && <p className="loader-detail">{partDetail}</p>}
       <ul className="loader-steps" aria-hidden="true">
-        {STEPS.map(({ stage, label }, i) => (
+        {steps.map(({ stage, label }, i) => (
           <li
             key={stage}
             className={i === stepIndex ? "active" : i < stepIndex ? "done" : ""}

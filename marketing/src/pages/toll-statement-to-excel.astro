@@ -1,0 +1,59 @@
+---
+import DocumentPage from '../components/DocumentPage.astro';
+import { SHARED_FEATURES, sharedFaqs, HUB_PATH } from '../documentPages';
+---
+
+<DocumentPage
+  path="/toll-statement-to-excel"
+  crumb="Toll statement to Excel"
+  eyebrow="Toll statement converter"
+  ctaKey="toll"
+  docType="toll_record"
+  ctaLabel="Convert a toll statement free"
+  seoTitle="Toll Statement to Excel: Convert Toll Records PDF to XLSX or CSV"
+  description="Convert toll statements and toll trip records from PDF to Excel or CSV: every trip with date, time, road, toll point, direction and amount, totals checked."
+  h1="Convert toll statements to Excel"
+  highlight="Excel"
+  lede="Upload a toll statement or trip history PDF and get one row per trip: when, which road and toll point, which direction and how much. Use it for mileage and expense claims, business-use logs, or to check where a vehicle was and when."
+  steps={[
+    { title: 'Upload the statement', body: 'A toll account statement or trip history PDF from your toll operator. Choose “Toll records” in the scanner.' },
+    { title: 'Check the trips', body: 'Every trip comes back with its date and time in one format. The trip amounts are added up and compared with the statement’s total.' },
+    { title: 'Download', body: 'Excel, CSV or JSON. Filter by road, sum by month, or match trips against other records.' },
+  ]}
+  sample={{
+    title: 'What the trips look like',
+    caption: 'Example trips sheet (illustrative)',
+    header: ['Date/time', 'Toll road', 'Toll point', 'Direction', 'Amount'],
+    rows: [
+      ['2026-10-14 22:58', 'M2', 'Pennant Hills Rd', 'Westbound', '8.10'],
+      ['2026-10-15 07:31', 'M2', 'Lane Cove', 'Eastbound', '8.10'],
+      ['2026-10-21 17:45', 'Lane Cove Tunnel', 'Main', 'Westbound', '3.85'],
+    ],
+    numericCols: [4],
+    note: 'Illustrative rows. The Details sheet holds the account, vehicle or tag, statement period and total, with the totals check: these trips add up to 20.05, matching the statement.',
+  }}
+  spec={{
+    title: 'What’s in the file',
+    rows: [
+      { name: 'Trips sheet', holds: 'One row per trip: date and time (YYYY-MM-DD HH:MM), road, toll point or gantry, direction, vehicle class, tag or plate, and amount, as far as the statement prints them.' },
+      { name: 'Details sheet', holds: 'Operator, account number, vehicle registration or tag, statement period and totals.' },
+      { name: 'Totals check', holds: 'Trip amounts added up and compared with the statement’s printed total.' },
+    ],
+  }}
+  features={[
+    { title: 'Expense and mileage claims', body: 'Filter business trips, total them by month, and attach the sheet to the claim.' },
+    { title: 'Combined timeline', body: 'Upload toll statements with phone bills, diaries or other dated records and get one sheet with every row in time order, labelled by source. See <a href="/document-converter">all document types</a>.' },
+    ...SHARED_FEATURES,
+  ]}
+  faqs={[
+    { q: 'Which toll operators does it support?', a: 'Any operator whose statements or trip histories are PDFs. There are no per-operator templates; the layout is read from each statement.' },
+    { q: 'Can it combine several months of toll statements?', a: 'Yes. With a free account, upload up to 50 PDFs at once and download one workbook led by a timeline of every trip across all of them.' },
+    ...sharedFaqs('toll statement'),
+  ]}
+  related={[
+    { href: '/phone-bill-to-excel', label: 'Phone bill to Excel' },
+    { href: HUB_PATH, label: 'All document types' },
+    { href: '/receipt-scanner', label: 'Receipt scanner' },
+  ]}
+  closing="Every trip, in one sheet."
+/>

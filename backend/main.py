@@ -41,7 +41,9 @@ from slowapi.errors import RateLimitExceeded
 
 from auth import get_current_claims, get_current_user, get_current_user_optional
 from models.schemas import (
+    BulkDocumentExportRequest,
     BulkExportRequest,
+    DocumentExportRequest,
     ReviewClaimRequest,
     AffiliateCreateRequest,
     AffiliatePayoutRequest,
@@ -67,6 +69,7 @@ from models.schemas import (
     ProcessPdfResponse,
     PurgeJobsDataRequest,
     Transaction,
+    UpdateJobDocumentRequest,
     UpdateJobTransactionsRequest,
 )
 from stripe import StripeError
@@ -94,6 +97,18 @@ from services.remote_pdf import RemotePdfError, RemotePdfTooLarge, fetch_pdf
 from services.accounting_export import ACCOUNTING_FORMATS, accounting_csv, accounting_filename
 from services.csv_export import bulk_to_csv, summary_to_csv, transactions_to_csv
 from services.xlsx_export import XLSX_MIME, bulk_to_xlsx, summary_to_xlsx, transactions_to_xlsx
+from services.document_agent import DocumentExtractionError, extract_document, row_count
+from services.document_export import (
+    CSV_MIME,
+    JSON_MIME,
+    document_to_csv,
+    document_to_json,
+    document_to_xlsx,
+    documents_to_csv,
+    documents_to_xlsx,
+    filename_base,
+)
+from services.document_presets import STATEMENT, normalize_doc_type
 from services.notifications import (
     notify_email_capture,
     notify_feedback,
@@ -150,6 +165,7 @@ from store import (
     REVIEW_REWARD_PAGES,
     trial_run_exists,
     set_job,
+    update_job_document,
     update_job_transactions,
 )
 import store
@@ -462,7 +478,7 @@ def list_user_jobs(user_id: str = Depends(get_current_user)):
             account_last4=meta.get("account_last4"),
             period_end=meta.get("period_end"),
         )
-        if j.get("has_payload"):
+        if j.get("has_payload") and j.get("doc_type", STATEMENT) == STATEMENT:
             rec = reconcile(j.get("transactions") or [], j.get("statement_meta"))
             item.reconciliation_status = rec["status"]
             saved.append({**j, "reconciliation": rec})
@@ -473,7 +489,7 @@ def list_user_jobs(user_id: str = Depends(get_current_user)):
 
 def _job_reconciliation(job: dict) -> dict | None:
     """Reconciliation for a saved job, recomputed from its rows; None when its data is gone."""
-    if job.get("data_status"):
+    if job.get("data_status") or job.get("doc_type", STATEMENT) != STATEMENT:
         return None
     return reconcile(job["transactions"], job.get("statement_meta"))
 
@@ -493,6 +509,8 @@ def get_job_detail(job_id: uuid.UUID, user_id: str = Depends(get_current_user)):
         currency=job.get("currency"),
         data_status=job.get("data_status"),
         conversion_mode=job.get("conversion_mode"),
+        doc_type=job.get("doc_type") or STATEMENT,
+        document=job.get("document"),
     )
 
 
@@ -522,6 +540,40 @@ def update_job_detail(
         currency=updated.get("currency"),
         data_status=updated.get("data_status"),
         conversion_mode=updated.get("conversion_mode"),
+        doc_type=updated.get("doc_type") or STATEMENT,
+        document=updated.get("document"),
+    )
+
+
+@app.options("/api/jobs/{job_id}/document")
+async def preflight_job_document(request: Request, job_id: uuid.UUID):
+    return await _preflight_response(request)
+
+
+@app.put("/api/jobs/{job_id}/document", response_model=JobDetailResponse)
+def update_job_document_detail(
+    job_id: uuid.UUID,
+    body: UpdateJobDocumentRequest,
+    user_id: str = Depends(get_current_user),
+):
+    """Save a general document's edited fields/tables (statements use PATCH /api/jobs/{id})."""
+    job = get_job(str(job_id), user_id)
+    if not job:
+        raise HTTPException(404, "Job not found")
+    if job.get("data_status"):
+        raise HTTPException(404, "No data for this job")
+    if (job.get("doc_type") or STATEMENT) == STATEMENT:
+        raise HTTPException(400, "This job is a bank statement; edit its transactions instead")
+    document = body.document.model_dump(mode="json")
+    update_job_document(str(job_id), user_id, document)
+    return JobDetailResponse(
+        job_id=str(job_id),
+        transactions=[],
+        summary_by_category=[],
+        currency=job.get("currency"),
+        conversion_mode=job.get("conversion_mode"),
+        doc_type=job["doc_type"],
+        document=document,
     )
 
 
@@ -687,6 +739,7 @@ class _ScanRequest:
     conversion_mode: str
     incognito: bool
     ip_hash: str | None
+    doc_type: str = STATEMENT  # "statement" or a general document type (see services.document_presets)
 
 
 ProgressFn = Callable[..., None]
@@ -705,6 +758,7 @@ async def _prepare_scan(
     pdf_password: str | None,
     recaptcha_token: str | None,
     user_id: str | None,
+    doc_type: str | None = None,
 ) -> _ScanRequest:
     """Fast checks that must fail before a scan starts: bot check, trial/credits,
     file validation and PDF decryption (so password errors return immediately)."""
@@ -789,6 +843,7 @@ async def _prepare_scan(
         conversion_mode=conversion_mode_val,
         incognito=incognito_mode.strip().lower() in ("true", "1", "yes"),
         ip_hash=_client_ip_hash(request),
+        doc_type=normalize_doc_type(doc_type),
     )
 
 
@@ -867,7 +922,12 @@ def _run_scan_inner(req: _ScanRequest, progress: ProgressFn) -> ProcessPdfRespon
             422,
             "We couldn't read any text from this PDF. Make sure it's a bank statement "
             "and not a blank or corrupted file, then try again."
+            if req.doc_type == STATEMENT
+            else "We couldn't read any text from this PDF. Make sure it's not a blank or corrupted file, then try again."
         )
+
+    if req.doc_type != STATEMENT:
+        return _finish_document_scan(req, raw_text, progress, t0)
 
     progress("extracting")
     t2 = time.perf_counter()
@@ -970,6 +1030,95 @@ def _run_scan_inner(req: _ScanRequest, progress: ProgressFn) -> ProcessPdfRespon
     )
 
 
+def _finish_document_scan(req: _ScanRequest, raw_text: str, progress: ProgressFn, t0: float) -> ProcessPdfResponse:
+    """A general document (invoice, phone bill, toll record, diary...): fields + tables instead of
+    transactions. Same billing, trial counting, storage and notifications as a statement scan."""
+    user_id = req.user_id
+    progress("extracting")
+    try:
+        document = extract_document(
+            raw_text, req.doc_type, on_chunk=lambda i, n: progress("extracting", chunk=i, chunks=n)
+        )
+    except DocumentExtractionError as e:
+        logger.warning("document extraction found no structure: %s", e)
+        raise HTTPException(
+            422,
+            "We couldn't find any structure in this document. Try a different document type, "
+            "or the Accurate conversion mode.",
+        )
+    except Exception as e:
+        logger.exception("document extraction failed: %s", e)
+        raise HTTPException(500, GENERIC_500_MESSAGE)
+    rows = row_count(document)
+    logger.info("scan: [2/3] document extraction done, type=%s, rows=%d (total %.2f s)", document["doc_type"], rows, time.perf_counter() - t0)
+
+    progress("finalizing")
+    job_id = create_job_id()
+    is_trial = user_id is None
+    try:
+        scan_user = None
+        if user_id:
+            try:
+                scan_user = get_auth_user(user_id=user_id)
+            except Exception as e:  # noqa: BLE001
+                logger.warning("scan notification: user lookup failed: %s", e)
+        notify_scan(
+            email=(scan_user or {}).get("email"),
+            name=(scan_user or {}).get("full_name"),
+            user_id=user_id,
+            is_trial=is_trial,
+            transaction_count=rows,
+            conversion_mode=req.conversion_mode,
+            filename=f"[{req.doc_type}] {req.filename}",
+        )
+    except Exception as e:  # noqa: BLE001
+        logger.warning("scan notification failed (continuing): %s", e)
+
+    common = dict(
+        job_id=job_id,
+        transactions=[],
+        summary_by_category=[],
+        csv_url="",
+        markdown_url="",
+        currency=document.get("currency"),
+        pages_charged=req.cost_pages,
+        doc_type=req.doc_type,
+        document=document,
+    )
+    if is_trial:
+        try:
+            record_trial_run(job_id, req.ip_hash, pages=req.cost_pages)
+        except Exception as e:
+            logger.warning("trial_runs insert failed (continuing): %s", e)
+        used = min(req.anon_pages_used + req.cost_pages, FREE_ANON_PAGES)
+        return ProcessPdfResponse(
+            **common,
+            raw_text=raw_text,
+            trial_used=used,
+            trial_limit=FREE_ANON_PAGES,
+            trial_remaining=max(0, FREE_ANON_PAGES - used),
+        )
+
+    billing = deduct_pages(user_id, req.cost_pages)
+    if billing is None:
+        current = get_billing(user_id)
+        raise _insufficient_pages(req.cost_pages, pages_available(current))
+    left = pages_available(billing)
+    try:
+        insert_usage_log(user_id, job_id, req.cost_pages, left, req.conversion_mode)
+    except Exception as e:
+        logger.warning("insert_usage_log failed (continuing): %s", e)
+    set_job(
+        job_id, user_id, [], "", raw_text, document.get("currency"),
+        incognito=req.incognito, conversion_mode=req.conversion_mode,
+        doc_type=req.doc_type, document=document,
+    )
+    _maybe_send_checkin(user_id, scan_user)
+    logger.info("scan: [3/3] document finished, job_id=%s, pages=%d, left=%d (total %.2f s)", job_id, req.cost_pages, left, time.perf_counter() - t0)
+    common["markdown_url"] = f"/api/jobs/{job_id}/markdown"
+    return ProcessPdfResponse(**common, **_billing_fields(billing))
+
+
 def _maybe_send_checkin(user_id: str, user: dict | None) -> None:
     """After a user's 3rd scan (exactly), send the one-time check-in email. Never fails the scan."""
     try:
@@ -992,11 +1141,12 @@ async def process_pdf(
     conversion_mode: str = Form("fast"),
     pdf_password: str | None = Form(None),
     recaptcha_token: str | None = Form(None),
+    doc_type: str = Form(STATEMENT),
     user_id: str | None = Depends(get_current_user_optional),
 ):
     """Synchronous scan (waits for the result). Kept for clients cached before
     /api/scans existed; new clients start a scan and poll its progress."""
-    req = await _prepare_scan(request, file, scanned_method, incognito_mode, conversion_mode, pdf_password, recaptcha_token, user_id)
+    req = await _prepare_scan(request, file, scanned_method, incognito_mode, conversion_mode, pdf_password, recaptcha_token, user_id, doc_type)
     return await run_in_threadpool(_run_scan, req)
 
 
@@ -1055,12 +1205,14 @@ async def start_scan(
     conversion_mode: str = Form("fast"),
     pdf_password: str | None = Form(None),
     recaptcha_token: str | None = Form(None),
+    doc_type: str = Form(STATEMENT),
     user_id: str | None = Depends(get_current_user_optional),
 ):
     """Start a scan in the background and return its id. Validation, trial/credit
     checks and password errors are returned here; progress and the result come
-    from GET /api/scans/{scan_id}."""
-    req = await _prepare_scan(request, file, scanned_method, incognito_mode, conversion_mode, pdf_password, recaptcha_token, user_id)
+    from GET /api/scans/{scan_id}. doc_type: "statement" (default) or a general
+    document type such as invoice, phone_bill, toll_record, diary or auto."""
+    req = await _prepare_scan(request, file, scanned_method, incognito_mode, conversion_mode, pdf_password, recaptcha_token, user_id, doc_type)
     scan = create_scan(user_id)
     background_tasks.add_task(_run_scan_job, scan.id, req)
     return {"scan_id": scan.id, "status": scan.status, "stage": scan.stage}
@@ -1167,6 +1319,44 @@ def export_transactions(request: Request, body: ExportRequest):
         body.reconciliation.model_dump() if body.reconciliation else None,
         body.currency,
     )
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@app.post("/api/export/document")
+@limiter.limit(_RATE_LIMIT_EXPORT)
+def export_document(request: Request, body: DocumentExportRequest):
+    """Download one general document (fields + tables) as Excel, CSV (zip when several tables) or JSON.
+    Stateless like /api/export: formats what the client sends, edits included."""
+    document = body.document.model_dump(mode="json")
+    base = filename_base(document)
+    if body.format == "xlsx":
+        content, media_type, ext = document_to_xlsx(document), XLSX_MIME, "xlsx"
+    elif body.format == "json":
+        content, media_type, ext = document_to_json(document), JSON_MIME, "json"
+    else:
+        content, ext, media_type = document_to_csv(document)
+    return Response(
+        content=content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{base}.{ext}"'},
+    )
+
+
+@app.post("/api/export/documents")
+@limiter.limit(_RATE_LIMIT_EXPORT)
+def export_documents(request: Request, body: BulkDocumentExportRequest):
+    """Several general documents in one download. Excel: a "Combined timeline" sheet (every dated
+    row from every document, oldest first, naming its source) then each document's sheets.
+    CSV: the timeline only."""
+    documents = [(d.name, d.document.model_dump(mode="json")) for d in body.documents]
+    if body.format == "xlsx":
+        content, media_type, filename = documents_to_xlsx(documents), XLSX_MIME, "documents-timeline.xlsx"
+    else:
+        content, media_type, filename = documents_to_csv(documents).encode("utf-8"), CSV_MIME, "documents-timeline.csv"
     return Response(
         content=content,
         media_type=media_type,

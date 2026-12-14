@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { exportStatements, runScan } from "../api/client";
+import { exportDocuments, exportStatements, runScan } from "../api/client";
+import { isDocument } from "../lib/docTypes";
 import { formatMB } from "../lib/fileSize";
 import { trackEvent } from "../lib/analytics";
 import { signedInPagesExceeded } from "../lib/pageLimit";
@@ -65,6 +66,9 @@ export default function BulkUpload({ files, options, maxBytes, onScanned, onOpen
   const started = useRef(new Set());
   const addInputRef = useRef(null);
   const trackedDone = useRef(false);
+  // General documents (phone records, tolls, diaries...): rows instead of transactions, and a
+  // combined timeline download instead of the statement/accounting formats.
+  const documents = isDocument(options?.docType);
 
   const update = useCallback((id, patch) => {
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)));
@@ -126,7 +130,12 @@ export default function BulkUpload({ files, options, maxBytes, onScanned, onOpen
   const failed = items.filter((i) => i.status === "error").length;
   const needPassword = items.filter((i) => i.status === "password").length;
   const finished = items.length - items.filter((i) => i.status === "queued" || i.status === "scanning").length;
-  const rows = done.reduce((n, i) => n + (i.result?.transactions?.length || 0), 0);
+  const rowsOf = (result) =>
+    result?.document
+      ? (result.document.tables || []).reduce((n, t) => n + (t.rows?.length || 0), 0)
+      : result?.transactions?.length || 0;
+  const rows = done.reduce((n, i) => n + rowsOf(i.result), 0);
+  const noun = documents ? "document" : "statement";
 
   useEffect(() => {
     onActiveChange?.(active);
@@ -164,11 +173,18 @@ export default function BulkUpload({ files, options, maxBytes, onScanned, onOpen
     setDownloading(format);
     setDownloadError(null);
     try {
-      await exportStatements(
-        done.map((i) => ({ name: i.file.name, transactions: i.result.transactions || [] })),
-        { format, currency: done.find((i) => i.result?.currency)?.result.currency },
-      );
-      trackEvent("bulk_download", { format, files: done.length });
+      if (documents) {
+        await exportDocuments(
+          done.filter((i) => i.result?.document).map((i) => ({ name: i.file.name, document: i.result.document })),
+          format,
+        );
+      } else {
+        await exportStatements(
+          done.map((i) => ({ name: i.file.name, transactions: i.result.transactions || [] })),
+          { format, currency: done.find((i) => i.result?.currency)?.result.currency },
+        );
+      }
+      trackEvent("bulk_download", { format, files: done.length, doc_type: options?.docType || "statement" });
     } catch (e) {
       setDownloadError(e.message || "Download failed");
     } finally {
@@ -181,29 +197,37 @@ export default function BulkUpload({ files, options, maxBytes, onScanned, onOpen
       <header className="bulk-head">
         <div>
           <h2 id="bulk-title" className="bulk-title">
-            Bulk upload · {items.length} statement{items.length === 1 ? "" : "s"}
+            Bulk upload · {items.length} {noun}{items.length === 1 ? "" : "s"}
           </h2>
           <p className="bulk-sub" role="status">
             {active
               ? `Scanning… ${finished} of ${items.length} finished`
-              : `${done.length} converted · ${rows.toLocaleString()} transactions`}
+              : `${done.length} converted · ${rows.toLocaleString()} ${documents ? "rows" : "transactions"}`}
             {failed > 0 && ` · ${failed} failed`}
             {needPassword > 0 && ` · ${needPassword} need a password`}
           </p>
         </div>
         <div className="bulk-actions">
-          <button type="button" className="bulk-btn bulk-btn--primary" onClick={() => download("xlsx")} disabled={!done.length || !!downloading}>
-            {downloading === "xlsx" ? "Preparing…" : "Download all (Excel)"}
+          <button
+            type="button"
+            className="bulk-btn bulk-btn--primary"
+            onClick={() => download("xlsx")}
+            disabled={!done.length || !!downloading}
+            title={documents ? "Every dated row from every document in one timeline, plus a sheet per table" : undefined}
+          >
+            {downloading === "xlsx" ? "Preparing…" : documents ? "Download timeline (Excel)" : "Download all (Excel)"}
           </button>
           <button type="button" className="bulk-btn" onClick={() => download("csv")} disabled={!done.length || !!downloading}>
-            {downloading === "csv" ? "Preparing…" : "CSV"}
+            {downloading === "csv" ? "Preparing…" : documents ? "Timeline CSV" : "CSV"}
           </button>
+          {!documents && <>
           <button type="button" className="bulk-btn" onClick={() => download("quickbooks")} disabled={!done.length || !!downloading} title="Import-ready CSV for QuickBooks Online">
             {downloading === "quickbooks" ? "Preparing…" : "QuickBooks"}
           </button>
           <button type="button" className="bulk-btn" onClick={() => download("xero")} disabled={!done.length || !!downloading} title="Import-ready CSV for Xero">
             {downloading === "xero" ? "Preparing…" : "Xero"}
           </button>
+          </>}
         </div>
       </header>
 
@@ -237,7 +261,7 @@ export default function BulkUpload({ files, options, maxBytes, onScanned, onOpen
                 {item.status === "scanning" && stageLabel(item.progress)}
                 {item.status === "done" && (
                   <>
-                    {(item.result.transactions?.length || 0).toLocaleString()} transactions
+                    {rowsOf(item.result).toLocaleString()} {item.result.document ? "rows" : "transactions"}
                     {RECONCILE_LABELS[item.result.reconciliation?.status] && (
                       <span className={`bulk-tag bulk-tag--${item.result.reconciliation.status}`}>
                         {RECONCILE_LABELS[item.result.reconciliation.status]}
