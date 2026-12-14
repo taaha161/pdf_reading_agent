@@ -87,7 +87,7 @@ export default function AppLayout({ children }) {
             </NavLink>
             <NavLink to="/scanner" className={({ isActive }) => "app-layout-nav-link" + (isActive ? " is-active" : "")}>
               <span className="app-layout-nav-icon" aria-hidden><ScanIcon /></span>
-              <span className="app-layout-nav-text">Process statement</span>
+              <span className="app-layout-nav-text">Process document</span>
             </NavLink>
             <NavLink to="/settings" className={({ isActive }) => "app-layout-nav-link" + (isActive ? " is-active" : "")}>
               <span className="app-layout-nav-icon" aria-hidden><AccountIcon /></span>
@@ -124,7 +124,7 @@ export default function AppLayout({ children }) {
               onClick={() => { setIsMobileNavOpen(false); navigate("/scanner"); }}
             >
               <span className="app-layout-nav-icon" aria-hidden><ScanIcon /></span>
-              <span className="app-layout-nav-text">Process statement</span>
+              <span className="app-layout-nav-text">Process document</span>
             </button>
             <button
               type="button"

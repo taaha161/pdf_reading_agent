@@ -172,7 +172,7 @@ export default function Dashboard() {
           </div>
           <div className="dashboard-page-header-actions">
             <Link to="/scanner" className="dashboard-btn dashboard-btn-primary">
-              Convert a statement
+              Convert a document
             </Link>
           </div>
         </div>
@@ -315,9 +315,9 @@ export default function Dashboard() {
 
               {jobs.length === 0 ? (
                 <div className="dashboard-empty">
-                  <p className="dashboard-empty-title">No statements yet</p>
-                  <p className="dashboard-empty-text">Convert your first bank statement and it will be kept here, ready to open again.</p>
-                  <Link to="/scanner" className="dashboard-btn dashboard-btn-primary">Convert a statement</Link>
+                  <p className="dashboard-empty-title">No documents yet</p>
+                  <p className="dashboard-empty-text">Convert your first statement or document and it will be kept here, ready to open again.</p>
+                  <Link to="/scanner" className="dashboard-btn dashboard-btn-primary">Convert a document</Link>
                 </div>
               ) : (
                 <>
