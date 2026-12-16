@@ -20,23 +20,30 @@ def _row(free=0, sub=None, customer=None):
     }
 
 
-def _usage(client, row, never=True):
-    with patch("main.ensure_free_grant", return_value=row), patch("main.never_subscribed", return_value=never) as ns:
+def _usage(client, row, never=True, scans=1):
+    with patch("main.ensure_free_grant", return_value=row), \
+         patch("main.never_subscribed", return_value=never) as ns, \
+         patch("main.get_review_prompt_state", return_value=(None, scans)):
         return client.get("/api/usage").json(), ns
 
 
-@pytest.mark.usefixtures("no_db_review_claim")
 class TestUsageFlag:
-    def test_shown_at_five_pages_left(self, client):
-        body, _ = _usage(client, _row(free=5))
+    def test_shown_at_threshold(self, client):
+        body, _ = _usage(client, _row(free=billing.LOW_PAGES_OFFER_AT))
         assert body["free_month_offer"] is True
+
+    def test_hidden_before_first_scan(self, client):
+        # A fresh signup's 25-page grant is already at the threshold; wait for a scan.
+        body, ns = _usage(client, _row(free=billing.LOW_PAGES_OFFER_AT), scans=0)
+        assert body["free_month_offer"] is False
+        ns.assert_not_called()
 
     def test_shown_at_zero_pages_left(self, client):
         body, _ = _usage(client, _row(free=0))
         assert body["free_month_offer"] is True
 
     def test_hidden_above_threshold_without_stripe_lookup(self, client):
-        body, ns = _usage(client, _row(free=6))
+        body, ns = _usage(client, _row(free=billing.LOW_PAGES_OFFER_AT + 1))
         assert body["free_month_offer"] is False
         ns.assert_not_called()
 
@@ -51,6 +58,7 @@ class TestUsageFlag:
 
     def test_lookup_failure_hides_banner(self, client):
         with patch("main.ensure_free_grant", return_value=_row(free=1)), \
+             patch("main.get_review_prompt_state", return_value=(None, 3)), \
              patch("main.never_subscribed", side_effect=RuntimeError("stripe down")):
             body = client.get("/api/usage").json()
         assert body["free_month_offer"] is False
@@ -83,7 +91,7 @@ def test_lowpages_offer_is_a_30_day_trial():
     assert billing.offer_trial_days(billing.LOW_PAGES_OFFER) == 30
 
 
-@pytest.mark.parametrize("free, expected", [(5, "lowpages1m"), (0, "lowpages1m"), (6, None)])
+@pytest.mark.parametrize("free, expected", [(25, "lowpages1m"), (0, "lowpages1m"), (26, None)])
 def test_checkout_honors_lowpages_offer_only_when_running_out(client, free, expected):
     with patch("main.ensure_free_grant", return_value=_row(free=free)), \
          patch("main.create_checkout_session", return_value={"url": "https://stripe/x", "sessionId": "cs_1"}) as create:

@@ -1650,23 +1650,26 @@ def get_usage(
             max_file_bytes=_max_file_size(None),
         )
     billing = _load_billing(user_id)
+    review = _review_prompt_fields(user_id)
     return UsageResponse(
         authenticated=True,
         trial_used=0,
         trial_limit=0,
         trial_remaining=0,
         subscription_active=_subscription_active(billing),
-        free_month_offer=_free_month_offer(user_id, billing),
+        free_month_offer=_free_month_offer(user_id, billing, review["scan_count"]),
         max_file_bytes=_max_file_size(user_id, billing),
-        **_review_prompt_fields(user_id),
+        **review,
         **_billing_fields(billing),
     )
 
 
-def _free_month_offer(user_id: str, billing: dict | None) -> bool:
-    """In-app first-month-free banner: a never-subscribed user down to LOW_PAGES_OFFER_AT pages.
-    Usage must not fail on this; any error just hides the banner."""
-    if _subscription_active(billing) or pages_available(billing) > LOW_PAGES_OFFER_AT:
+def _free_month_offer(user_id: str, billing: dict | None, scan_count: int) -> bool:
+    """In-app first-month-free banner: a never-subscribed user who has scanned at least once and
+    is down to LOW_PAGES_OFFER_AT pages. The scan requirement keeps it off brand-new signups,
+    whose 25-page grant is already at the threshold. Usage must not fail on this; any error
+    just hides the banner."""
+    if scan_count < 1 or _subscription_active(billing) or pages_available(billing) > LOW_PAGES_OFFER_AT:
         return False
     try:
         return never_subscribed(user_id)
