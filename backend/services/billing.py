@@ -62,7 +62,7 @@ OFFERS: dict[str, int] = {
 # In-app "first month free" banner: shown (and the offer honored at checkout) when a user
 # who has never subscribed has this many pages or fewer left.
 LOW_PAGES_OFFER = "lowpages1m"
-LOW_PAGES_OFFER_AT = 5
+LOW_PAGES_OFFER_AT = 25  # = the signup grant, so the banner needs a first scan too (see main._free_month_offer)
 
 
 def offer_trial_days(offer: str | None) -> int:
