@@ -13,7 +13,8 @@ import ChatPanel from "../components/ChatPanel";
 import EmailSpreadsheet from "../components/EmailSpreadsheet";
 import FeedbackPrompt from "../components/FeedbackPrompt";
 import ReviewRewardCard from "../components/ReviewRewardCard";
-import { reviewRewardDue, snoozeReviewReward } from "../lib/reviews";
+import TrustpilotAskCard from "../components/TrustpilotAskCard";
+import { closeTrustpilotAsk, reviewRewardDue, snoozeReviewReward, trustpilotAskDue } from "../lib/reviews";
 import { useAuth } from "../contexts/AuthContext";
 import { useUsage } from "../contexts/UsageContext";
 import { runScan, getJob, updateJobTransactions, updateJobDocument } from "../api/client";
@@ -256,10 +257,12 @@ export default function ScannerPage() {
 
   const closeFeedback = useCallback(() => setFeedbackOpen(false), []);
 
-  // Review reward: once a signed-in user has run a few scans or is running low on pages, offer
-  // pages for a G2 review (see reviewRewardDue). Waits for any other popup or a running scan; one card at a time.
+  // Review asks: subscribers with a few scans get a Trustpilot ask (no reward, see trustpilotAskDue);
+  // other signed-in users who've run a few scans or are running low get pages for a G2 review
+  // (see reviewRewardDue). Waits for any other popup or a running scan; one card at a time.
   const [reviewOpen, setReviewOpen] = useState(false);
-  const reviewDue = isLoggedIn && reviewRewardDue(usage);
+  const trustpilotDue = isLoggedIn && trustpilotAskDue(usage);
+  const reviewDue = trustpilotDue || (isLoggedIn && reviewRewardDue(usage));
   const otherPopupOpen = feedbackOpen || feedbackDue || emailPopupOpen || showPasswordModal || chatOpen;
   useEffect(() => {
     if (!reviewDue || reviewOpen || otherPopupOpen || loading || bulkActive) return;
@@ -275,6 +278,11 @@ export default function ScannerPage() {
     },
     [refreshUsage],
   );
+
+  const closeTrustpilot = useCallback((opened) => {
+    setReviewOpen(false);
+    closeTrustpilotAsk(opened);
+  }, []);
 
   // Out of anonymous free pages: send to signup when they click to upload (not on page load).
   // The server's 401 trial-limit response in handleUpload covers stale usage.
@@ -1106,7 +1114,8 @@ export default function ScannerPage() {
 
       {feedbackOpen && <FeedbackPrompt jobId={feedbackJobId} isLoggedIn={isLoggedIn} onClose={closeFeedback} />}
 
-      {reviewOpen && !feedbackOpen && (
+      {reviewOpen && !feedbackOpen && trustpilotDue && <TrustpilotAskCard onClose={closeTrustpilot} />}
+      {reviewOpen && !feedbackOpen && !trustpilotDue && (
         <ReviewRewardCard pagesLeft={Math.max(0, usage?.pages_remaining ?? 0)} onClose={closeReview} />
       )}
 

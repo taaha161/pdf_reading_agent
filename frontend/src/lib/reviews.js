@@ -37,6 +37,7 @@ export function snoozeReviewReward() {
  */
 export function reviewRewardDue(usage) {
   if (!G2_REVIEW_URL || !usage?.authenticated) return false;
+  if (trustpilotAskDue(usage)) return false; // subscribers get the Trustpilot ask instead; one card at a time
   if (usage.review_claim != null) return false; // pending, granted, rejected or unknown
   const left = usage.pages_remaining;
   const scans = usage.scan_count ?? 0;
@@ -45,4 +46,34 @@ export function reviewRewardDue(usage) {
   const regular = scans >= REVIEW_PROMPT_AFTER_SCANS;
   if (!runningLow && !regular) return false;
   return !dismissedRecently();
+}
+
+/**
+ * Trustpilot ask for paying subscribers: a plain request with no reward (Trustpilot bans
+ * incentivized reviews). Shown once they've run a few scans; "Not now" snoozes it for 7 days,
+ * and opening Trustpilot hides it for good on this browser.
+ */
+const TRUSTPILOT_DISMISSED_KEY = "bss_trustpilot_ask_dismissed_at";
+const TRUSTPILOT_DONE_KEY = "bss_trustpilot_ask_done";
+
+export function trustpilotAskDue(usage) {
+  if (!TRUSTPILOT_REVIEW_URL || !usage?.authenticated || !usage.subscription_active) return false;
+  if ((usage.scan_count ?? 0) < REVIEW_PROMPT_AFTER_SCANS) return false;
+  try {
+    if (localStorage.getItem(TRUSTPILOT_DONE_KEY)) return false;
+    const at = Number(localStorage.getItem(TRUSTPILOT_DISMISSED_KEY) || 0);
+    return !(at > 0 && Date.now() - at < SNOOZE_MS);
+  } catch {
+    return true;
+  }
+}
+
+/** `opened`: they clicked through to Trustpilot, so never ask again; otherwise snooze. */
+export function closeTrustpilotAsk(opened) {
+  try {
+    if (opened) localStorage.setItem(TRUSTPILOT_DONE_KEY, "1");
+    else localStorage.setItem(TRUSTPILOT_DISMISSED_KEY, String(Date.now()));
+  } catch {
+    /* storage blocked: the card may show again next visit, which is harmless */
+  }
 }
