@@ -116,6 +116,13 @@ const jsonLd = [
     <section class="bank-section">
       <h2>Why not just use {b.shortName}'s own download?</h2>
       <p>{b.exportLimits}</p>
+      {b.usage && (
+        <p class="bank-usage">
+          <strong>From our own conversions:</strong> since {b.usage.since}, {b.usage.statements} {b.name} statements
+          have been converted here. The median statement had {b.usage.medianRows} transaction rows and the largest had{' '}
+          {b.usage.maxRows}, which is far more than you'd want to retype by hand.
+        </p>
+      )}
     </section>
 
     <section class="bank-section">

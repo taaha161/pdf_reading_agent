@@ -23,6 +23,8 @@ layoutNotes:
   - title: "Credit card statements are kept for less time"
     body: "PNC keeps credit card statements online for up to 4 years, against 7 for deposit accounts. Download older card statements before they age out."
 faqs:
+  - q: "How do I download PNC transactions as a CSV?"
+    a: "In PNC online banking, open the account's activity and use the export option to save recent transactions as CSV. Guides report that download covers only about the last 90 days. For anything older, download the monthly statement PDFs (kept up to 7 years for checking and savings) and convert them here."
   - q: "How far back can I get PNC statements online?"
     a: "PNC says up to 7 years for checking and savings, 4 years for credit cards, and 5 years for mortgage and home equity loans."
   - q: "Can I download PNC transactions straight to Excel?"
@@ -36,5 +38,10 @@ sources:
     url: "https://www.pnc.com/en/personal-banking/private-bank/campaigns/online-banking.html"
   - label: "Invoice Data Extraction: Converting PNC statements to Excel"
     url: "https://invoicedataextraction.com/blog/convert-pnc-bank-statement-to-excel"
-reviewed: 2026-11-04
+reviewed: 2026-12-19
+usage:
+  statements: 14
+  medianRows: 141
+  maxRows: 183
+  since: "November 2026"
 ---

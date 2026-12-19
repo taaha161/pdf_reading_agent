@@ -23,6 +23,8 @@ layoutNotes:
   - title: "Choosing a sign for amounts"
     body: "On card statements a purchase increases what you owe, while on 360 accounts a debit reduces your balance. Check how your accounting tool expects the signs before you import."
 faqs:
+  - q: "How do I export Capital One transactions to Excel?"
+    a: "On a desktop browser, open the card or 360 account and use the transaction download to save recent activity as CSV, which opens in Excel. The export isn't offered in the mobile app and guides report it covers a short rolling window. For older months, download the monthly statement PDFs and convert them here."
   - q: "Can I get more than 90 days of Capital One transactions?"
     a: "The native export is reported to cover about 90 days. Download the monthly PDF statements for older periods and convert them here."
   - q: "Does it work for both Capital One credit cards and 360 accounts?"
@@ -38,6 +40,6 @@ sources:
     url: "https://www.thebricks.com/resources/guide-how-to-download-capital-one-statement-to-excel-using-ai"
   - label: "myFICO Forums: Capital One transaction download"
     url: "https://ficoforums.myfico.com/t5/Credit-Cards/Cap1-Year-End-Summary/td-p/6806927"
-reviewed: 2026-10-26
+reviewed: 2026-12-19
 relatedPost: "how-to-download-capital-one-statements"
 ---
