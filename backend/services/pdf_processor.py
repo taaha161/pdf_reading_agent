@@ -145,6 +145,17 @@ def extract_text_from_pdf(
     return text or ""
 
 
+def first_pdf_pages(file_content: bytes, n: int) -> bytes:
+    """A new PDF holding only the first `n` pages (for a free preview of a long file)."""
+    reader = PdfReader(io.BytesIO(file_content))
+    writer = PdfWriter()
+    for page in reader.pages[: max(1, n)]:
+        writer.add_page(page)
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
 def count_pdf_pages(file_content: bytes) -> int:
     """Page count via pypdf (reads the page tree only, fast even for huge files). 0 if unreadable."""
     try:

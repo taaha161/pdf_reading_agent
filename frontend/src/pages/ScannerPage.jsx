@@ -19,7 +19,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useUsage } from "../contexts/UsageContext";
 import { runScan, getJob, updateJobTransactions, updateJobDocument } from "../api/client";
 import { DOC_TYPES, STATEMENT, isDocument } from "../lib/docTypes";
-import { GUEST_TRIAL_USED_NOTICE, guestPagesExceededNotice, pagesExceededState, signedInPagesExceeded } from "../lib/pageLimit";
+import { GUEST_TRIAL_USED_NOTICE, guestPagesExceededNotice, guestPreviewNotice, pagesExceededState, signedInPagesExceeded } from "../lib/pageLimit";
 import "./ScannerPage.css";
 import PasswordInput from "../components/PasswordInput";
 import { handOffFile, takeHandedOffFile } from "../lib/fileHandoff";
@@ -192,6 +192,8 @@ export default function ScannerPage() {
   const [scannedDocument, setScannedDocument] = useState(null);
   const [dataStatus, setDataStatus] = useState(null);
   const [trialCsvContent, setTrialCsvContent] = useState(null);
+  // Guest free preview of a long PDF: { scanned, total } pages, or null for a full scan.
+  const [preview, setPreview] = useState(null);
   const [outOfCredits, setOutOfCredits] = useState(false); // false, or the CTA label for /settings#billing
   const [tooLargeUpgrade, setTooLargeUpgrade] = useState(null); // "signup" | "subscribe" | null
   const [chatOpen, setChatOpen] = useState(false);
@@ -434,6 +436,7 @@ export default function ScannerPage() {
     setReconciliationStale(false);
     setDataStatus(null);
     setTrialCsvContent(null);
+    setPreview(null);
     setScanProgress({ stage: "uploading" });
     if (!viaPassword) {
       showLoader();
@@ -520,10 +523,14 @@ export default function ScannerPage() {
     setReconciliationStale(false);
     setDataStatus(null);
     setTrialCsvContent(data.csv_content ?? null);
+    const isPreview = data.total_pages > 0 && data.pages_scanned > 0;
+    setPreview(isPreview ? { scanned: data.pages_scanned, total: data.total_pages } : null);
+    if (isPreview) trackEvent("guest_preview_shown", { pages_scanned: data.pages_scanned, total_pages: data.total_pages });
   };
 
   const clearResults = () => {
     setError(null);
+    setPreview(null);
     setOutOfCredits(false);
     setTooLargeUpgrade(null);
     setDownloadError(null);
@@ -897,6 +904,22 @@ export default function ScannerPage() {
               Create a free account
             </button>{" "}
             to upload them all at once and download one combined spreadsheet.
+          </p>
+        )}
+
+        {isGuest && preview && hasResults && (
+          <p className="scanner-trial-note" role="status">
+            {guestPreviewNotice(preview.scanned, preview.total)}{" "}
+            <button
+              type="button"
+              className="scanner-alert-link"
+              onClick={() => {
+                trackEvent("guest_preview_signup_click", { total_pages: preview.total });
+                goToSignup({ pages_required: preview.total, pages_remaining: 0 }, lastFileRef.current);
+              }}
+            >
+              Create a free account
+            </button>
           </p>
         )}
 
