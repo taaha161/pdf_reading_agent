@@ -54,6 +54,10 @@ const banks = defineCollection({
     demoRows: z
       .array(z.object({ date: z.string(), desc: z.string(), cat: z.string(), tone: z.string(), amt: z.string() }))
       .optional(),
+    /** Optional first-hand numbers from statements of this bank converted on the site (only when n >= 5). */
+    usage: z
+      .object({ statements: z.number(), medianRows: z.number(), maxRows: z.number(), since: z.string() })
+      .optional(),
     reviewed: z.coerce.date(),
   }),
 });

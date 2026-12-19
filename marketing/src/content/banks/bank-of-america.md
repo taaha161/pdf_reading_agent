@@ -23,6 +23,8 @@ layoutNotes:
   - title: "Running balance moves around"
     body: "Where a running balance is printed, its position shifts by transaction type, which throws off tools that read fixed column positions. The export leaves balances out. Use the statement's ending balance to check your totals."
 faqs:
+  - q: "How do I convert a Bank of America statement to Excel?"
+    a: "Download the statement PDF from Statements & Documents in Online Banking, then upload it here and choose Excel or CSV. Bank of America's own activity download gives transaction rows only. Converting the PDF also keeps the statement period, and the opening and closing balances, so you can check that the totals tie out."
   - q: "Why not use the Bank of America CSV download?"
     a: "It works for recent activity, but guides report it reaches back about 18 months and leaves out running balances and statement totals. For older periods, or a statement-accurate record, convert the PDF statements."
   - q: "Can I convert several months of statements?"
@@ -38,6 +40,11 @@ sources:
     url: "https://www.thebricks.com/resources/how-to-download-bank-of-america-statements-in-excel"
   - label: "Finaloop: Bank of America CSV upload"
     url: "https://help.finaloop.com/en/articles/9306344-bank-of-america-how-to-upload-your-csv-bank-statements"
-reviewed: 2026-10-26
+reviewed: 2026-12-19
+usage:
+  statements: 8
+  medianRows: 32
+  maxRows: 112
+  since: "October 2026"
 relatedPost: "how-to-download-bank-of-america-statements"
 ---

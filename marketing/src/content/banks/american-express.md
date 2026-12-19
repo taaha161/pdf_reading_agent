@@ -23,6 +23,8 @@ layoutNotes:
   - title: "Activity downloads vs. the statement"
     body: "Recent-activity downloads can include charges that haven't closed into a statement yet. If you're reconciling, work from the statement PDF so your rows match the billing period."
 faqs:
+  - q: "How do I export an Amex statement to Excel or CSV?"
+    a: "For recent periods, sign in, open Statements & Activity, and use the download option to save activity as CSV or Excel. For a closed billing cycle, or for a period older than the download window, download the statement PDF instead and convert it here. The converted rows match the statement's billing period exactly."
   - q: "Why convert the Amex PDF when Amex offers CSV?"
     a: "The CSV downloads cover set windows such as recent activity or recent statements, and they don't always match a closed billing cycle. Converting the statement PDF gives you exactly what the statement shows, including archived periods."
   - q: "Does it handle Amex business card statements?"
@@ -38,5 +40,5 @@ sources:
     url: "https://invoicedataextraction.com/blog/american-express-statement-to-excel"
   - label: "DocuClipper: Convert Amex statements to Excel"
     url: "https://www.docuclipper.com/blog/convert-amex-bank-statement-to-excel/"
-reviewed: 2026-10-26
+reviewed: 2026-12-19
 ---
