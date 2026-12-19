@@ -72,6 +72,10 @@ class ProcessPdfResponse(BaseModel):
     trial_limit: Optional[int] = None
     trial_remaining: Optional[int] = None
     pages_charged: Optional[int] = None  # pages this scan cost
+    # Anonymous free preview of a PDF longer than the free pages left: only the first
+    # `pages_scanned` of `total_pages` were scanned. None for a full scan.
+    total_pages: Optional[int] = None
+    pages_scanned: Optional[int] = None
     # "statement" for bank/card statements; otherwise a general document whose result is `document`
     # (transactions and summary are then empty).
     doc_type: str = "statement"

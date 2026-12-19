@@ -84,14 +84,46 @@ def test_anonymous_free_pages_are_per_ip_and_ignore_cookies(anon_client):
     assert _scan(anon_client, "2.2.2.2").status_code == 200
 
 
-def test_anonymous_pdf_bigger_than_free_pages_is_rejected_before_processing(anon_client):
-    anon_client.pages = FREE_ANON_PAGES + 1
-    r = _scan(anon_client, "6.6.6.6")
+def test_anonymous_pdf_bigger_than_free_pages_scans_first_pages_as_preview(anon_client):
+    anon_client.pages = 97
+    with patch("main.first_pdf_pages", side_effect=lambda c, n: c) as first:
+        r = _scan(anon_client, "6.6.6.6")
+    assert r.status_code == 200
+    body = r.json()
+    first.assert_called_once()
+    assert first.call_args.args[1] == FREE_ANON_PAGES
+    assert (body["total_pages"], body["pages_scanned"]) == (97, FREE_ANON_PAGES)
+    assert body["pages_charged"] == FREE_ANON_PAGES
+    assert body["trial_remaining"] == 0
+    assert body["reconciliation"] is None
+    anon_client.extract.assert_called_once()
+
+
+def test_anonymous_preview_uses_only_pages_left(anon_client):
+    anon_client.pages = 4
+    assert _scan(anon_client, "8.8.8.8").status_code == 200
+    anon_client.pages = 30
+    with patch("main.first_pdf_pages", side_effect=lambda c, n: c) as first:
+        r = _scan(anon_client, "8.8.8.8")
+    assert r.status_code == 200
+    assert first.call_args.args[1] == FREE_ANON_PAGES - 4
+    assert r.json()["pages_scanned"] == FREE_ANON_PAGES - 4
+
+
+def test_anonymous_full_scan_has_no_preview_fields(anon_client):
+    anon_client.pages = 2
+    body = _scan(anon_client, "9.9.9.9").json()
+    assert body["total_pages"] is None and body["pages_scanned"] is None
+
+
+def test_anonymous_preview_rejected_when_no_whole_page_fits(anon_client):
+    # Accurate mode costs 2 per page; with 1 free page left nothing fits.
+    anon_client.pages = FREE_ANON_PAGES - 1
+    assert _scan(anon_client, "5.5.5.5").status_code == 200
+    anon_client.pages = 3
+    r = _scan(anon_client, "5.5.5.5", conversion_mode="accurate")
     assert r.status_code == 401
-    detail = r.json()["detail"]
-    assert detail["code"] == "FREE_PAGES_EXCEEDED"
-    assert (detail["pages_required"], detail["pages_remaining"]) == (FREE_ANON_PAGES + 1, FREE_ANON_PAGES)
-    anon_client.extract.assert_not_called()
+    assert r.json()["detail"]["code"] == "FREE_PAGES_EXCEEDED"
 
 
 def test_accurate_mode_costs_two_pages_per_page(anon_client):

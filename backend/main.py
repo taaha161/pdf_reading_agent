@@ -76,6 +76,7 @@ from stripe import StripeError
 
 from services.billing import (
     FREE_ANON_PAGES,
+    MODE_PAGE_MULTIPLIER,
     FREE_SIGNUP_DAYS,
     FREE_SIGNUP_PAGES,
     LOW_PAGES_OFFER,
@@ -127,6 +128,7 @@ from services.pdf_processor import (
     MAX_PDF_PAGES,
     PdfTooManyPages,
     count_pdf_pages,
+    first_pdf_pages,
     decrypt_pdf,
     extract_text_from_pdf,
 )
@@ -740,6 +742,14 @@ class _ScanRequest:
     incognito: bool
     ip_hash: str | None
     doc_type: str = STATEMENT  # "statement" or a general document type (see services.document_presets)
+    # Anonymous free preview: the upload had `total_pages` pages but only the first `page_count`
+    # fit in the free pages left, so only those are scanned. None for a full scan.
+    total_pages: int | None = None
+
+    def preview_fields(self) -> dict:
+        if self.total_pages is None:
+            return {}
+        return {"total_pages": self.total_pages, "pages_scanned": self.page_count}
 
 
 ProgressFn = Callable[..., None]
@@ -814,9 +824,21 @@ async def _prepare_scan(
     cost = scan_cost_pages(page_count, conversion_mode_val)
     logger.info("scan: pages=%d, cost_pages=%d", page_count, cost)
 
+    total_pages = None
     if user_id is None:
         remaining = FREE_ANON_PAGES - anon_used
-        if cost > remaining:
+        preview_pages = remaining // MODE_PAGE_MULTIPLIER.get(conversion_mode_val, 1)
+        if cost > remaining and preview_pages >= 1:
+            # Too long for the free pages left: scan the first pages as a free preview instead of
+            # turning the visitor away, then ask them to sign up / buy pages for the rest.
+            try:
+                content = await run_in_threadpool(first_pdf_pages, content, preview_pages)
+            except Exception as e:
+                raise _pdf_error(e)
+            total_pages, page_count = page_count, preview_pages
+            cost = scan_cost_pages(page_count, conversion_mode_val)
+            logger.info("scan: anonymous free preview, scanning first %d of %d pages", page_count, total_pages)
+        elif cost > remaining:
             raise HTTPException(
                 status_code=401,
                 detail={
@@ -844,6 +866,7 @@ async def _prepare_scan(
         incognito=incognito_mode.strip().lower() in ("true", "1", "yes"),
         ip_hash=_client_ip_hash(request),
         doc_type=normalize_doc_type(doc_type),
+        total_pages=total_pages,
     )
 
 
@@ -951,7 +974,8 @@ def _run_scan_inner(req: _ScanRequest, progress: ProgressFn) -> ProcessPdfRespon
     csv_content = transactions_to_csv(transactions, ledger=True)
     job_id = create_job_id()
     summary = _summary_by_category(transactions)
-    reconciliation = reconcile(transactions, statement_meta)
+    # A preview covers only the first pages, so balances can't tie out: skip the check.
+    reconciliation = None if req.total_pages else reconcile(transactions, statement_meta)
     is_trial = user_id is None
 
     # Owner notification (best-effort, non-blocking): a PDF was scanned.
@@ -998,6 +1022,7 @@ def _run_scan_inner(req: _ScanRequest, progress: ProgressFn) -> ProcessPdfRespon
             trial_limit=FREE_ANON_PAGES,
             trial_remaining=max(0, FREE_ANON_PAGES - used),
             pages_charged=req.cost_pages,
+            **req.preview_fields(),
         )
         logger.info("scan: [3/3] trial finished successfully, job_id=%s (total %.2f s)", job_id, time.perf_counter() - t0)
         return payload
@@ -1097,6 +1122,7 @@ def _finish_document_scan(req: _ScanRequest, raw_text: str, progress: ProgressFn
             trial_used=used,
             trial_limit=FREE_ANON_PAGES,
             trial_remaining=max(0, FREE_ANON_PAGES - used),
+            **req.preview_fields(),
         )
 
     billing = deduct_pages(user_id, req.cost_pages)

@@ -17,6 +17,15 @@ export function guestPagesExceededNotice(required, remaining) {
   );
 }
 
+/** Guest PDF longer than the free pages left: the first pages were scanned as a free preview. */
+export function guestPreviewNotice(scanned, total) {
+  return (
+    `Free preview: we converted the first ${pages(scanned)} of this ${pages(total)} PDF. ` +
+    `Create a free account to get ${FREE_SIGNUP_PAGES} free pages, then subscribe (${PLAN_PAGES} pages for $${PLAN_PRICE}/mo) ` +
+    `or buy ${BULK_PACK.pages} pages once for $${BULK_PACK.price} to convert the rest.`
+  );
+}
+
 /** Guest used all free pages: the notice shown on the signup and login pages. */
 export const GUEST_TRIAL_USED_NOTICE =
   `You've used your ${FREE_ANON_PAGES} free guest pages. Create a free account to get ${FREE_SIGNUP_PAGES} more pages free.`;
