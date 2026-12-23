@@ -1,7 +1,7 @@
 ---
 title: "How to Download Bank of America Statements (Step-by-Step)"
-seoTitle: "How to Download Bank of America Statements: Full Guide"
-excerpt: "Learn how to download Bank of America statements as clean PDFs. Follow practical steps, fix download errors, and prepare files for bookkeeping."
+seoTitle: "How to Download Bank of America Statements (Web & App)"
+excerpt: "Download Bank of America statements as PDFs in 5 steps on the website or mobile app, request older statements, and fix common download errors."
 keyword: "how to download bank of america statements"
 date: 2026-11-05
 category: "How-to"
