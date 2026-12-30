@@ -17,9 +17,12 @@ export async function getStaticPaths() {
 const { bank } = Astro.props;
 const b = bank.data;
 
-const otherBanks = (await getCollection('banks'))
-  .filter((x) => x.id !== bank.id)
-  .sort((x, y) => x.data.name.localeCompare(y.data.name));
+const allBanks = await getCollection('banks');
+const focused = !!b.focused;
+const otherBanks =
+  focused && b.relatedBanks
+    ? b.relatedBanks.map((id) => allBanks.find((x) => x.id === id)).filter((x) => x !== undefined)
+    : allBanks.filter((x) => x.id !== bank.id).sort((x, y) => x.data.name.localeCompare(y.data.name));
 
 const related = b.relatedPost
   ? (await getCollection('blog')).find((p) => p.id === b.relatedPost)
@@ -125,6 +128,64 @@ const jsonLd = [
       )}
     </section>
 
+    {
+      b.exportOptions && (
+        <section class="bank-section">
+          <h2>Every way to get {b.shortName} data into a spreadsheet</h2>
+          <div class="bank-table-wrap">
+            <table class="bank-table">
+              <thead>
+                <tr><th scope="col">Option</th><th scope="col">Formats</th><th scope="col">How far back</th><th scope="col">Matches the statement?</th></tr>
+              </thead>
+              <tbody>
+                {b.exportOptions.map((o) => (
+                  <tr><th scope="row">{o.option}</th><td>{o.formats}</td><td>{o.range}</td><td>{o.matchesStatement}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      b.exportColumns && (
+        <section class="bank-section">
+          <h2>{b.exportColumns.label}</h2>
+          <p class="bank-cols">{b.exportColumns.columns.map((c) => <code>{c}</code>)}</p>
+          <ul class="bank-list">
+            {b.exportColumns.notes.map((n) => <li set:html={n} />)}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      b.guide &&
+        b.guide.map((g) => (
+          <section class="bank-section">
+            <h2>{g.heading}</h2>
+            {g.paragraphs.map((para) => <p set:html={para} />)}
+          </section>
+        ))
+    }
+
+    {
+      b.whichToUse && (
+        <section class="bank-section">
+          <h2>Which {b.shortName} option to use</h2>
+          <div class="bank-table-wrap">
+            <table class="bank-table">
+              <thead><tr><th scope="col">If you need to…</th><th scope="col">Use</th></tr></thead>
+              <tbody>
+                {b.whichToUse.map((w) => <tr><th scope="row">{w.task}</th><td>{w.use}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
+
     <section class="bank-section">
       <h2>How to download your {b.name} statement PDF</h2>
       <ol class="bank-steps">
@@ -133,6 +194,12 @@ const jsonLd = [
       <p class="bank-small">Menu names change from time to time. If a label doesn't match, look for “Statements” on the account page.</p>
     </section>
 
+    {focused ? (
+    <div class="bank-mid-cta">
+      <a class="bank-btn" href="/scanner" data-cta="bank_mid">Upload a {b.shortName} statement</a>
+      <span>Export to Excel, CSV, or an import-ready QuickBooks or Xero file.</span>
+    </div>
+    ) : (
     <section class="bank-section">
       <h2>Convert it in three steps</h2>
       <ol class="bank-howto" role="list">
@@ -153,8 +220,9 @@ const jsonLd = [
         <span>or drop the PDF anywhere on this page</span>
       </div>
     </section>
+    )}
 
-    <AskStatement inset cta="bank_ask" heading={`Ask your ${b.shortName} statement for anything`} />
+    {!focused && <AskStatement inset cta="bank_ask" heading={`Ask your ${b.shortName} statement for anything`} />}
 
     <section class="bank-section">
       <h2>What to know about {b.name} statement layouts</h2>
@@ -170,6 +238,11 @@ const jsonLd = [
       </div>
     </section>
 
+    {focused ? (
+    <p class="bank-check bank-check-short">
+      After converting, we check that the opening balance plus credits minus debits equals the closing balance printed on the statement, and flag rows to look at if it doesn't.
+    </p>
+    ) : (
     <section class="bank-section bank-check">
       <h2>We check your export against the statement</h2>
       <p>
@@ -181,6 +254,7 @@ const jsonLd = [
         chatbots make, caught before you import.
       </p>
     </section>
+    )}
 
     <section class="bank-section">
       <h2>{b.name} statement conversion FAQ</h2>
@@ -221,9 +295,10 @@ const jsonLd = [
         </ul>
       </div>
       <nav class="bank-others" aria-label="Other banks">
-        <h2>Other banks</h2>
+        <h2>{focused ? 'Related statement converters' : 'Other banks'}</h2>
         <ul role="list">
           {otherBanks.map((o) => <li><a href={`/convert/${o.data.slug}`}>{o.data.name}</a></li>)}
+          {focused && <li><a href="/convert">All supported banks</a></li>}
         </ul>
       </nav>
     </footer>
@@ -308,6 +383,17 @@ const jsonLd = [
     border: 1px solid var(--color-border); background: var(--color-surface);
   }
   .bank-final p { color: var(--color-text-muted); margin: 0 auto 18px; max-width: 520px; }
+
+  .bank-table-wrap { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+  .bank-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .bank-table th, .bank-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
+  .bank-table thead th { background: var(--color-surface); font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-muted); }
+  .bank-table tbody th { font-weight: 600; }
+  .bank-table tr:last-child th, .bank-table tr:last-child td { border-bottom: 0; }
+  .bank-cols { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bank-cols code { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 6px; padding: 2px 8px; font-size: 14px; }
+  .bank-list { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 17px; line-height: 1.6; }
+  .bank-check-short { margin-top: 40px; font-size: 16px; line-height: 1.6; padding: 16px 20px !important; }
 
   .bank-foot { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--color-border); display: grid; gap: 28px; }
   .bank-foot h2 { font-size: 18px; margin: 0 0 10px; }
