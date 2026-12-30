@@ -58,6 +58,32 @@ const banks = defineCollection({
     usage: z
       .object({ statements: z.number(), medianRows: z.number(), maxRows: z.number(), since: z.string() })
       .optional(),
+    /**
+     * Focused pages drop the shared template sections (three steps, assistant, long balance-check copy,
+     * full bank list) so most of the page is specific to this bank. Pages without it keep the full template.
+     */
+    focused: z.boolean().optional(),
+    /** Every way to get data out of this bank, compared. Rendered as a table. */
+    exportOptions: z
+      .array(
+        z.object({
+          option: z.string(),
+          formats: z.string(),
+          range: z.string(),
+          matchesStatement: z.string(),
+        }),
+      )
+      .optional(),
+    /** Columns in the bank's own export, and what to watch for when using it. */
+    exportColumns: z
+      .object({ label: z.string(), columns: z.array(z.string()), notes: z.array(z.string()) })
+      .optional(),
+    /** Bank-specific deep sections. */
+    guide: z.array(z.object({ heading: z.string(), paragraphs: z.array(z.string()) })).optional(),
+    /** Which option fits which job. */
+    whichToUse: z.array(z.object({ task: z.string(), use: z.string() })).optional(),
+    /** Slugs (file ids) of related banks to link instead of the full list. */
+    relatedBanks: z.array(z.string()).optional(),
     reviewed: z.coerce.date(),
   }),
 });
