@@ -358,3 +358,45 @@ def test_xlsx_reconciliation_sheet(client):
 def test_xlsx_without_reconciliation_has_one_sheet(client):
     wb = load_workbook(io.BytesIO(_export(client, format="xlsx").content))
     assert wb.sheetnames == ["Transactions"]
+
+
+def test_xlsx_dates_are_real_excel_dates_day_first():
+    """AUD statement: dates become real dates shown d/mm/yyyy; unreadable dates stay as text."""
+    from datetime import datetime
+
+    from services.xlsx_export import transactions_to_xlsx
+
+    rows = [
+        {"date": "01/07/2024", "description": "Rent", "amount": "500.00", "type": "debit"},
+        {"date": "15 Jul 24", "description": "Salary", "amount": "2,000.00", "type": "credit"},
+        {"date": "pending", "description": "Odd", "amount": "1.00", "type": "debit"},
+        {"date": "20 Jul", "description": "No year", "amount": "2.00", "type": "debit"},
+    ]
+    ws = load_workbook(io.BytesIO(transactions_to_xlsx(rows, currency="AUD"))).active
+    assert ws["A2"].value == datetime(2024, 7, 1) and ws["A2"].number_format == "d/mm/yyyy"
+    assert ws["A3"].value == datetime(2024, 7, 15)
+    assert ws["A4"].value == "pending"
+    assert ws["A5"].value == "20 Jul"  # no printed year: not guessed
+
+
+def test_xlsx_dates_month_first_for_usd():
+    from datetime import datetime
+
+    from services.xlsx_export import transactions_to_xlsx
+
+    rows = [{"date": "07/01/2024", "description": "Rent", "amount": "500.00", "type": "debit"}]
+    ws = load_workbook(io.BytesIO(transactions_to_xlsx(rows, currency="USD"))).active
+    assert ws["A2"].value == datetime(2024, 7, 1) and ws["A2"].number_format == "m/d/yyyy"
+
+
+def test_xlsx_dates_without_currency_only_when_unambiguous():
+    from datetime import datetime
+
+    from services.xlsx_export import transactions_to_xlsx
+
+    ambiguous = [{"date": "01/07/2024", "description": "Rent", "amount": "5.00", "type": "debit"}]
+    ws = load_workbook(io.BytesIO(transactions_to_xlsx(ambiguous))).active
+    assert ws["A2"].value == "01/07/2024"
+    settled = ambiguous + [{"date": "25/07/2024", "description": "Fee", "amount": "1.00", "type": "debit"}]
+    ws = load_workbook(io.BytesIO(transactions_to_xlsx(settled))).active
+    assert ws["A2"].value == datetime(2024, 7, 1)

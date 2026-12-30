@@ -1321,7 +1321,7 @@ def _build_export(
         return content, accounting_filename(fmt), "text/csv; charset=utf-8"
     suffix = "" if include_categories else "-uncategorized"
     if fmt == "xlsx":
-        content = transactions_to_xlsx(rows, include_categories, include_totals, reconciliation)
+        content = transactions_to_xlsx(rows, include_categories, include_totals, reconciliation, currency)
         return content, f"statement{suffix}.xlsx", XLSX_MIME
     content = transactions_to_csv(rows, include_categories, include_totals).encode("utf-8")
     return content, f"statement{suffix}.csv", "text/csv; charset=utf-8"
@@ -1406,7 +1406,7 @@ def export_bulk(request: Request, body: BulkExportRequest):
         content = accounting_csv(every, body.format, body.currency).encode("utf-8")
         media_type, filename = "text/csv; charset=utf-8", accounting_filename(body.format, combined=True)
     elif body.format == "xlsx":
-        content, media_type = bulk_to_xlsx(statements, body.include_categories), XLSX_MIME
+        content, media_type = bulk_to_xlsx(statements, body.include_categories, body.currency), XLSX_MIME
         filename = f"statements-combined{suffix}.xlsx"
     else:
         content, media_type = bulk_to_csv(statements, body.include_categories).encode("utf-8"), "text/csv; charset=utf-8"
