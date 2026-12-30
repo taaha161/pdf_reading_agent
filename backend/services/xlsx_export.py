@@ -6,11 +6,13 @@ openpyxl 3.1 writes inline strings instead; that is valid, but many phone viewer
 """
 import io
 import re
+from datetime import date, datetime
 from typing import Any
 
 import xlsxwriter
 from xlsxwriter.utility import xl_col_to_name
 
+from services.accounting_export import MONTH_FIRST, date_order, parse_date
 from services.csv_export import (
     ALL_CATEGORIES,
     BALANCE,
@@ -47,6 +49,9 @@ _WIDTHS = {
 }
 _MONEY_FIELDS = (DEBIT, CREDIT, BALANCE)
 _MONEY_FORMAT = "#,##0.00"
+# Real Excel dates, shown the way the statement's region writes them (Excel's own short dates).
+_DATE_FORMATS = {MONTH_FIRST: "m/d/yyyy"}
+_DAY_FIRST_FORMAT = "d/mm/yyyy"
 
 
 def _new_workbook(sheet_name: str):
@@ -208,6 +213,7 @@ def transactions_to_xlsx(
     include_categories: bool = True,
     include_totals: bool = False,
     reconciliation: dict[str, Any] | None = None,
+    currency: str | None = None,
 ) -> bytes:
     """Return .xlsx bytes laid out like a statement: Date, Description, Debit, Credit[, Balance],
     Category[, Sub-category], with a bold frozen header, numeric money cells, sized columns and an autofilter.
@@ -218,6 +224,7 @@ def transactions_to_xlsx(
     around the transactions (see with_balance_rows).
     reconciliation (schemas.Reconciliation) adds a second "Reconciliation" sheet; the first sheet
     stays rows-only so accounting imports are unaffected.
+    Dates are written as real Excel dates (see _write_rows); currency helps decide day/month order.
     """
     fields = export_fields(include_categories, has_groups(transactions), has_balances(transactions))
     out, wb, ws, header, money = _new_workbook("Transactions")
@@ -225,7 +232,7 @@ def transactions_to_xlsx(
     rows = [statement_row(t) for t in transactions]
     if not include_totals:  # the totals formulas cover the data rows, so they keep transactions only
         rows = with_balance_rows(rows, transactions)
-    _write_rows(ws, fields, rows, header, money)
+    _write_rows(wb, ws, fields, rows, header, money, _xlsx_date_order([t.get("date") for t in transactions], currency))
     if include_totals and transactions:
         _write_totals(wb, ws, transactions, fields, header)
     if reconciliation:
@@ -249,20 +256,49 @@ def summary_to_xlsx(summary: list[tuple[str, float]]) -> bytes:
     return out.getvalue()
 
 
-def _write_rows(ws, fields: list[str], rows: list[dict[str, Any]], header, money) -> None:
-    """Header row + one row per dict: numeric money cells, sized columns, frozen header, autofilter."""
+def _write_rows(wb, ws, fields: list[str], rows: list[dict[str, Any]], header, money, order: str | None = None) -> None:
+    """Header row + one row per dict: numeric money cells, sized columns, frozen header, autofilter.
+
+    With `order` (MONTH_FIRST / DAY_FIRST, see accounting_export.date_order), the Date column holds real
+    Excel dates (d/mm/yyyy, or m/d/yyyy for month-first statements) so they sort, filter and import as
+    dates. A date that can't be read, or has no printed year (a guessed year could be wrong), stays as
+    printed text.
+    """
+    date_cell = None
+    if order:
+        date_cell = wb.add_format({"num_format": _DATE_FORMATS.get(order, _DAY_FIRST_FORMAT)})
     for col, field in enumerate(fields):
         ws.write_string(0, col, _HEADERS[field], header)
         ws.set_column(col, col, _WIDTHS[field])
     for row, cells in enumerate(rows, start=1):
         for col, field in enumerate(fields):
             value = cells.get(field) if field in _MONEY_FIELDS else str(cells.get(field) or "")
-            if isinstance(value, float):
+            when = _printed_date(value, order) if date_cell and field == "date" and value else None
+            if when:
+                ws.write_datetime(row, col, datetime(when.year, when.month, when.day), date_cell)
+            elif isinstance(value, float):
                 ws.write_number(row, col, value, money)
             elif value:
                 ws.write_string(row, col, value)
     ws.freeze_panes(1, 0)
     ws.autofilter(0, 0, max(len(rows), 1), len(fields) - 1)
+
+
+def _xlsx_date_order(dates: list[Any], currency: str | None) -> str | None:
+    """Day/month order for the Date column, or None to keep dates as printed. Without a currency the
+    order counts only when the dates themselves settle it (a part above 12), so an unknown statement's
+    01/07 isn't silently read US-style."""
+    if currency:
+        return date_order(dates, currency)
+    month_first, day_first = date_order(dates, "USD"), date_order(dates, "EUR")
+    return month_first if month_first == day_first else None
+
+
+def _printed_date(text: str, order: str) -> date | None:
+    """The date `text` names, only when it prints its own year: parse_date fills a missing year from
+    "today", so a result that changes with "today" means the year was guessed."""
+    found = parse_date(text, order, date(2000, 1, 1))
+    return found if found and found == parse_date(text, order, date(2001, 1, 1)) else None
 
 
 _SHEET_NAME_BAD = re.compile(r"[\[\]:*?/\\]")
@@ -287,15 +323,20 @@ def _sheet_names(names: list[str]) -> list[str]:
 ALL_STATEMENTS_SHEET = "All statements"
 
 
-def bulk_to_xlsx(statements: list[tuple[str, list[dict[str, Any]]]], include_categories: bool = True) -> bytes:
+def bulk_to_xlsx(
+    statements: list[tuple[str, list[dict[str, Any]]]],
+    include_categories: bool = True,
+    currency: str | None = None,
+) -> bytes:
     """One workbook for a bulk upload: an "All statements" sheet with every row and a Statement column
     naming its source file, then one sheet per statement laid out like a single download."""
     out, wb, ws, header, money = _new_workbook(ALL_STATEMENTS_SHEET)
-    _write_rows(ws, bulk_fields(statements, include_categories), bulk_rows(statements), header, money)
+    order = _xlsx_date_order([t.get("date") for _, transactions in statements for t in transactions], currency)
+    _write_rows(wb, ws, bulk_fields(statements, include_categories), bulk_rows(statements), header, money, order)
     for sheet_name, (_, transactions) in zip(_sheet_names([n for n, _ in statements]), statements):
         sheet = wb.add_worksheet(sheet_name)
         fields = export_fields(include_categories, False, has_balances(transactions))
         rows = with_balance_rows([statement_row(t) for t in transactions], transactions)
-        _write_rows(sheet, fields, rows, header, money)
+        _write_rows(wb, sheet, fields, rows, header, money, order)
     wb.close()
     return out.getvalue()
